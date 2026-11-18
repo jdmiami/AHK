@@ -8,10 +8,10 @@ import { CHAT_ON_TV, resolveRoomPasswordForShare, type ReactionEvent } from '@vk
 import { SingerChip } from '@/components/singer/singer-chip';
 import { useReactionEvents, useRoomChat } from '@/hooks/use-party';
 import { useRoomLineup } from '@/hooks/use-room-lineup';
-import { useViewportSize } from '@/hooks/use-viewport-size';
+import { useSafeInsets, useViewportSize } from '@/hooks/use-viewport-size';
 import { pointOnLoop, RACE, standings, stepRace, tapRacer, type Racer } from '@/lib/cheer-race';
 import { generateShareableUrl } from '@/lib/room-share';
-import { stageLayout, STAGE_RAIL_FRACTION } from '@/lib/stage-layout';
+import { stageLayout } from '@/lib/stage-layout';
 import { cn } from '@/lib/utils';
 import { useCurrentLocale, useScopedI18n } from '@/locales/client';
 import { useCheerRaceStore, type RaceStanding } from '@/store/cheerRaceStore';
@@ -32,13 +32,26 @@ const toStanding = (r: Racer): RaceStanding => ({
     combo: r.combo,
 });
 
-/** The video (or idle screen), placed in the largest box left free by the panel and track. */
-export function TvStageArea({ children }: { children: React.ReactNode }) {
+/** Current stage layout (viewport, panel, race, song loaded, notch). */
+function useStageLayout(raceOverride?: boolean) {
     const open = useStageRailStore((s) => s.open);
     const raceOn = useStageRailStore((s) => s.raceOn);
+    const hasVideo = useYouTubeStore((s) => Boolean(s.room?.playingNow));
     const { width, height } = useViewportSize();
-    const { video, scale } = stageLayout(width, height, open, raceOn);
-    const moved = open || raceOn;
+    const insets = useSafeInsets();
+    const layout = stageLayout(width, height, open, raceOverride ?? raceOn, { hasVideo, insets });
+    return { layout, open, raceOn, hasVideo, width, height };
+}
+
+/** The video (or idle screen), placed in the largest box left free by the panel and track. */
+export function TvStageArea({ children }: { children: React.ReactNode }) {
+    const { layout, open, raceOn, hasVideo } = useStageLayout();
+    const { video, scale, portrait } = layout;
+    // Portrait with a song: the video always sits in its 16:9 box on top (panel underneath).
+    const moved = open || raceOn || (portrait && hasVideo);
+    // That 16:9 box has a different shape from the screen, so it is sized directly; everything
+    // else (landscape, the portrait idle screen) keeps its shape and uses the scale transform.
+    const sized = portrait && hasVideo;
     useEffect(() => {
         const root = document.documentElement.style;
         root.setProperty('--ahk-stage-x', `${moved ? video.x : 0}px`);
@@ -48,12 +61,24 @@ export function TvStageArea({ children }: { children: React.ReactNode }) {
     }, [moved, video.x, video.y, video.w, video.h]);
     return (
         <div
-            className="ahk-stage-area tv-fill"
-            style={{
-                transform: moved
-                    ? `translate3d(${video.x}px, ${video.y}px, 0) scale(${scale})`
-                    : 'none',
-            }}
+            className={cn('ahk-stage-area tv-fill', sized && 'ahk-stage-area--portrait')}
+            style={
+                sized
+                    ? {
+                          right: 'auto',
+                          bottom: 'auto',
+                          width: moved ? video.w : '100%',
+                          height: moved ? video.h : '100%',
+                          transform: moved
+                              ? `translate3d(${video.x}px, ${video.y}px, 0)`
+                              : 'none',
+                      }
+                    : {
+                          transform: moved
+                              ? `translate3d(${video.x}px, ${video.y}px, 0) scale(${scale})`
+                              : 'none',
+                      }
+            }
         >
             {children}
         </div>
@@ -66,15 +91,12 @@ export function TvStageArea({ children }: { children: React.ReactNode }) {
  * The road only appears while a race is on; the video shrinks inside it, nothing on top.
  */
 export function TvCheerRace() {
-    const raceOn = useStageRailStore((s) => s.raceOn);
-    const open = useStageRailStore((s) => s.open);
-    const { width, height } = useViewportSize();
+    const { layout, raceOn, width, height } = useStageLayout(true);
     const racers = useRef(new Map<string, Racer>());
     const nodes = useRef(new Map<string, HTMLDivElement>());
     const [ids, setIds] = useState<string[]>([]);
     /** Set from the finish until the next race starts: the track stays, nothing moves. */
     const finished = useRef(false);
-    const layout = stageLayout(width, height, open, true);
     const layoutRef = useRef(layout);
     layoutRef.current = layout;
 
@@ -269,6 +291,7 @@ export function TvStageRail() {
     const showQr = useYouTubeStore((s) => s.room?.showQRInPlayer ?? true);
     const chat = useRoomChat();
     const { now, upcoming } = useRoomLineup();
+    const { layout } = useStageLayout();
     const open = useStageRailStore((s) => s.open);
     const race = useCheerRaceStore((s) => s.standings);
     const winner = useCheerRaceStore((s) => s.winner);
@@ -296,7 +319,12 @@ export function TvStageRail() {
     }, [chatUntil]);
 
     const intermission = ended && Boolean(playingId);
-    const wantOpen = intermission || Boolean(winner) || Date.now() < chatUntil;
+    // Portrait (phone held upright): the panel has the space under the video, so it stays open.
+    const wantOpen =
+        (layout.portrait && Boolean(playingId)) ||
+        intermission ||
+        Boolean(winner) ||
+        Date.now() < chatUntil;
 
     useEffect(() => {
         useStageRailStore.getState().setOpen(wantOpen);
@@ -312,19 +340,32 @@ export function TvStageRail() {
     }, []);
 
     const lines = chat.slice(-CHAT_ON_TV);
+    // Portrait with no song: a small chat strip under the join screen (which has the QR already).
+    const compact = layout.portrait && !playingId;
     const next = upcoming.slice(0, UP_NEXT);
 
     return (
         <aside
             className={cn(
-                'ahk-stage-rail pointer-events-none absolute inset-y-0 right-0 z-[45] flex flex-col gap-4 overflow-hidden border-l border-white/10 bg-[#0b0a12] px-5 py-6 text-white',
+                'ahk-stage-rail pointer-events-none absolute left-0 top-0 z-[45] flex flex-col overflow-hidden border-white/10 bg-[#0b0a12] text-white',
+                layout.portrait
+                    ? 'ahk-stage-rail--bottom gap-3 border-t px-4 pt-4'
+                    : 'gap-4 border-l px-5 py-6',
                 open ? 'ahk-stage-rail--open' : 'ahk-stage-rail--closed',
             )}
-            style={{ width: `${STAGE_RAIL_FRACTION * 100}vw` }}
+            style={{
+                left: layout.rail.x,
+                top: layout.rail.y,
+                width: layout.rail.w,
+                height: layout.rail.h,
+                paddingBottom: layout.portrait
+                    ? 'max(1rem, env(safe-area-inset-bottom, 0px))'
+                    : undefined,
+            }}
             aria-hidden={!open}
             aria-label={t('title')}
         >
-            {roomId && showQr ? (
+            {roomId && showQr && !compact ? (
                 <div className="flex items-center gap-3">
                     <div className="shrink-0 rounded-xl bg-white p-1">
                         <QRCode
@@ -391,10 +432,11 @@ export function TvStageRail() {
                         {t('singingNow')}
                     </p>
                     <SingerChip singer={now.singer} size="lg" className="max-w-full" />
+                    <p className="line-clamp-2 text-sm text-white/80">{now.video.title}</p>
                 </section>
             ) : null}
 
-            <section className="space-y-2">
+            <section className={cn('space-y-2', compact && 'hidden')}>
                 <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
                     {t('upNext')}
                 </p>

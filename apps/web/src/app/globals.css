@@ -670,6 +670,27 @@ body {
     opacity: 1;
 }
 
+/* Phone held upright: the video box changes shape (16:9 on top), so it is sized directly. */
+.ahk-stage-area--portrait {
+    transition:
+        transform 0.7s var(--ahk-ease-out),
+        width 0.7s var(--ahk-ease-out),
+        height 0.7s var(--ahk-ease-out);
+}
+
+/* ...and the panel lives under the video, sliding up from the bottom. */
+.ahk-stage-rail--bottom {
+    transition:
+        transform 0.7s var(--ahk-ease-out),
+        top 0.7s var(--ahk-ease-out),
+        height 0.7s var(--ahk-ease-out),
+        opacity 0.4s ease;
+}
+
+.ahk-stage-rail--bottom.ahk-stage-rail--closed {
+    transform: translate3d(0, 100%, 0);
+}
+
 /* The "Up next" screen fits the video's box (never over the panel or the race track). */
 [data-tv-route] .tv-next-up-overlay.tv-next-up-overlay {
     top: var(--ahk-stage-y, 0px);
@@ -701,7 +722,9 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .ahk-stage-area,
+    .ahk-stage-area--portrait,
     .ahk-stage-rail,
+    .ahk-stage-rail--bottom,
     .ahk-race,
     [data-tv-route] .tv-next-up-overlay.tv-next-up-overlay {
         transition: none;
