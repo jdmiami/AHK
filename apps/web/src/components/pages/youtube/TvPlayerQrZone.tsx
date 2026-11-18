@@ -11,6 +11,7 @@ import { useScopedI18n } from '@/locales/client';
 import { cn } from '@/lib/utils';
 import { TvFocusable } from '@/components/pages/tv/tv-focusable';
 import { tvDefaultFocusLeaf } from '@/lib/tv-focus-styles';
+import { useFitScale } from '@/hooks/use-fit-scale';
 
 const IDLE_QR_SIZE = 200;
 const IDLE_QR_SIZE_LG = 240;
@@ -69,6 +70,7 @@ export function TvPlayerQrZone({
     const t = useScopedI18n('youtubePage');
     const reduceMotion = useReducedMotion();
     const staticLayout = disableLayoutMorph || reduceMotion;
+    const fit = useFitScale<HTMLDivElement, HTMLDivElement>([isIdle, compact]);
 
     const shareUrl = generateShareableUrl({
         roomId,
@@ -244,11 +246,17 @@ export function TvPlayerQrZone({
         // where there are steps to display alongside the QR. Compact/both mode
         // keeps a single-column stacked layout.
         const twoColEnabled = !compact;
+        const fitted = fit.scale < 1;
 
         return (
             <div
+                ref={fit.boxRef}
+                // Too tall for the screen (phone on its side): shrink the whole thing to fit.
+                style={fitted ? { alignItems: 'flex-start', overflowY: 'hidden' } : undefined}
                 className={cn(
                     'absolute inset-0 z-[5] flex overflow-y-auto overscroll-y-contain bg-background px-4 py-safe-offset sm:px-8',
+                    // Phone on its side: keep a strip at the bottom for the one-time sound hint.
+                    '[@media(max-height:500px)_and_(orientation:landscape)]:pb-12',
                     compact
                         ? 'items-start justify-center lg:items-center lg:px-10 lg:py-10'
                         : 'items-start justify-center pt-4 sm:items-center sm:justify-center sm:py-8',
@@ -261,94 +269,110 @@ export function TvPlayerQrZone({
                     <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgb(39_39_42_/_0.55),transparent_65%)]" />
                 ) : null}
 
-                {/*
+                <div
+                    ref={fit.contentRef}
+                    className="relative z-[1] flex w-full justify-center"
+                    style={
+                        fitted
+                            ? {
+                                  transform: `translateY(${fit.offset}px) scale(${fit.scale})`,
+                                  transformOrigin: 'top center',
+                              }
+                            : undefined
+                    }
+                >
+                    {/*
                    1-column (default): stacked vertically — title, subtitle, QR, instructions.
                    2-column (tv-wide-short, non-compact only): QR on the left,
                        right column stacks title + instructions on top of each other.
                        The title/subtitle are rendered once to avoid duplicate <h1>.
                 */}
-                <Shell
-                    {...shellMotionProps}
-                    className={cn(
-                        'relative z-[1] flex w-full flex-col items-center text-center',
-                        twoColEnabled &&
-                            'tv-wide-short:flex-row tv-wide-short:items-center tv-wide-short:justify-center tv-wide-short:text-left',
-                        compact
-                            ? 'max-w-sm py-2 sm:max-w-none lg:py-0'
-                            : 'max-w-xl py-2 sm:max-w-4xl sm:py-0',
-                    )}
-                >
-                    {/* ── 1-col only: title + subtitle above QR ── */}
-                    <div
+                    <Shell
+                        {...shellMotionProps}
                         className={cn(
-                            'flex flex-col items-center gap-2 sm:gap-3',
-                            twoColEnabled && 'tv-wide-short:hidden',
-                            compact ? 'mb-4 sm:mb-5' : 'mb-5 sm:mb-8',
+                            'relative z-[1] flex w-full flex-col items-center text-center',
+                            twoColEnabled &&
+                                'tv-wide-short:flex-row tv-wide-short:items-center tv-wide-short:justify-center tv-wide-short:text-left',
+                            compact
+                                ? 'max-w-sm py-2 sm:max-w-none lg:py-0'
+                                : 'max-w-xl py-2 sm:max-w-4xl sm:py-0',
                         )}
                     >
-                        <BrandLockup
-                            size={compact ? 'default' : 'tv'}
-                            className="mb-1"
-                            animated={!reduceMotion}
-                        />
-                        <h1
+                        {/* ── 1-col only: title + subtitle above QR ── */}
+                        <div
                             className={cn(
-                                'text-balance font-semibold leading-tight tracking-tight text-zinc-50',
-                                compact
-                                    ? 'max-w-[20ch] text-xl sm:text-2xl lg:text-[1.65rem]'
-                                    : 'max-w-[22ch] text-2xl sm:max-w-none sm:text-4xl',
+                                'flex flex-col items-center gap-2 sm:gap-3',
+                                twoColEnabled && 'tv-wide-short:hidden',
+                                compact ? 'mb-4 sm:mb-5' : 'mb-5 sm:mb-8',
                             )}
                         >
-                            {idleTitle}
-                        </h1>
-                        <p
-                            className={cn(
-                                'max-w-sm text-pretty leading-relaxed sm:max-w-md',
-                                staticLayout ? 'text-base text-zinc-300' : 'text-zinc-400',
-                                compact
-                                    ? 'text-sm lg:text-[0.9375rem]'
-                                    : 'text-sm sm:text-base lg:text-lg',
-                            )}
-                        >
-                            {idleSubtitle}
-                        </p>
-                    </div>
-
-                    {/* ── QR block (left in 2-col, center in 1-col) ── */}
-                    <div className="flex shrink-0 flex-col items-center justify-center">
-                        {qrBlock}
-                    </div>
-
-                    {/* ── Right column (2-col only): title + instructions stacked ── */}
-                    {twoColEnabled ? (
-                        <div className="hidden flex-col items-start justify-center border-l border-white/10 pl-8 tv-wide-short:flex">
-                            <BrandLockup className="mb-4 justify-start" animated={!reduceMotion} />
+                            <BrandLockup
+                                size={compact ? 'default' : 'tv'}
+                                className="mb-1"
+                                animated={!reduceMotion}
+                            />
                             <h1
                                 className={cn(
                                     'text-balance font-semibold leading-tight tracking-tight text-zinc-50',
-                                    'mb-5 max-w-md text-2xl sm:text-3xl lg:text-4xl',
+                                    compact
+                                        ? 'max-w-[20ch] text-xl sm:text-2xl lg:text-[1.65rem]'
+                                        : 'max-w-[22ch] text-2xl sm:max-w-none sm:text-4xl',
                                 )}
                             >
                                 {idleTitle}
                             </h1>
                             <p
                                 className={cn(
-                                    'mb-5 max-w-md text-pretty leading-relaxed',
+                                    'max-w-sm text-pretty leading-relaxed sm:max-w-md',
                                     staticLayout ? 'text-base text-zinc-300' : 'text-zinc-400',
-                                    'text-sm sm:text-base lg:text-lg',
+                                    compact
+                                        ? 'text-sm lg:text-[0.9375rem]'
+                                        : 'text-sm sm:text-base lg:text-lg',
                                 )}
                             >
                                 {idleSubtitle}
                             </p>
-                            {textBlock}
                         </div>
-                    ) : null}
 
-                    {/* ── Instructions block (1-col only) ── */}
-                    {!twoColEnabled ? (
-                        <div className="flex flex-col items-center">{textBlock}</div>
-                    ) : null}
-                </Shell>
+                        {/* ── QR block (left in 2-col, center in 1-col) ── */}
+                        <div className="flex shrink-0 flex-col items-center justify-center">
+                            {qrBlock}
+                        </div>
+
+                        {/* ── Right column (2-col only): title + instructions stacked ── */}
+                        {twoColEnabled ? (
+                            <div className="hidden flex-col items-start justify-center border-l border-white/10 pl-8 tv-wide-short:flex">
+                                <BrandLockup
+                                    className="mb-4 justify-start"
+                                    animated={!reduceMotion}
+                                />
+                                <h1
+                                    className={cn(
+                                        'text-balance font-semibold leading-tight tracking-tight text-zinc-50',
+                                        'mb-5 max-w-md text-2xl sm:text-3xl lg:text-4xl',
+                                    )}
+                                >
+                                    {idleTitle}
+                                </h1>
+                                <p
+                                    className={cn(
+                                        'mb-5 max-w-md text-pretty leading-relaxed',
+                                        staticLayout ? 'text-base text-zinc-300' : 'text-zinc-400',
+                                        'text-sm sm:text-base lg:text-lg',
+                                    )}
+                                >
+                                    {idleSubtitle}
+                                </p>
+                                {textBlock}
+                            </div>
+                        ) : null}
+
+                        {/* ── Instructions block (1-col only) ── */}
+                        {!twoColEnabled ? (
+                            <div className="flex flex-col items-center">{textBlock}</div>
+                        ) : null}
+                    </Shell>
+                </div>
             </div>
         );
     }

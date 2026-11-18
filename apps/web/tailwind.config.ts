@@ -79,9 +79,13 @@ export default {
         ({ addVariant }) => {
             /** iPhone SE, landscape phones, Safari with visible browser chrome */
             addVariant('short-viewport', '@media (max-height: 680px)');
-            /** Wide+short living-room layout reflow only (not density scale).
+            /** Wide+short layout reflow only (not density scale): a living-room TV, or a phone
+                on its side used as the big screen.
                 Density uses root rem + tv-tokens height budget / dual-gate crush. */
-            addVariant('tv-wide-short', '@media (min-width: 960px) and (max-height: 720px)');
+            addVariant(
+                'tv-wide-short',
+                '@media (min-width: 960px) and (max-height: 720px), (min-width: 560px) and (max-height: 500px) and (orientation: landscape)',
+            );
         },
     ],
 } satisfies Config;

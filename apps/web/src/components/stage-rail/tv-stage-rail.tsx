@@ -21,6 +21,12 @@ import { useYouTubeStore } from '@/store/youtubeStore';
 
 const CHAT_OPEN_MS = 15_000;
 const UP_NEXT = 3;
+/** Minimum height the "Up next" card is laid out at before being scaled into the video box. */
+const OVERLAY_DESIGN_PX = 540;
+/** Below this height (landscape) the panel goes compact: a phone on its side. */
+const SHORT_SCREEN_PX = 520;
+/** Narrower than this, the room code goes under the QR instead of beside it. */
+const NARROW_RAIL_PX = 220;
 const HOUSE = { emoji: '🏠', color: '#9CA3AF' };
 
 const toStanding = (r: Racer): RaceStanding => ({
@@ -45,7 +51,7 @@ function useStageLayout(raceOverride?: boolean) {
 
 /** The video (or idle screen), placed in the largest box left free by the panel and track. */
 export function TvStageArea({ children }: { children: React.ReactNode }) {
-    const { layout, open, raceOn, hasVideo } = useStageLayout();
+    const { layout, open, raceOn, hasVideo, height } = useStageLayout();
     const { video, scale, portrait } = layout;
     // Portrait with a song: the video always sits in its 16:9 box on top (panel underneath).
     const moved = open || raceOn || (portrait && hasVideo);
@@ -58,7 +64,11 @@ export function TvStageArea({ children }: { children: React.ReactNode }) {
         root.setProperty('--ahk-stage-y', `${moved ? video.y : 0}px`);
         root.setProperty('--ahk-stage-w', moved ? `${video.w}px` : '100%');
         root.setProperty('--ahk-stage-h', moved ? `${video.h}px` : '100%');
-    }, [moved, video.x, video.y, video.w, video.h]);
+        // Screens drawn inside the video box (the "Up next" card) are laid out at least
+        // OVERLAY_DESIGN_PX tall and scaled down to fit, so a phone shows them whole.
+        const boxH = moved ? video.h : height;
+        root.setProperty('--ahk-stage-fit', String(Math.min(1, boxH / OVERLAY_DESIGN_PX)));
+    }, [moved, video.x, video.y, video.w, video.h, height]);
     return (
         <div
             className={cn('ahk-stage-area tv-fill', sized && 'ahk-stage-area--portrait')}
@@ -69,9 +79,7 @@ export function TvStageArea({ children }: { children: React.ReactNode }) {
                           bottom: 'auto',
                           width: moved ? video.w : '100%',
                           height: moved ? video.h : '100%',
-                          transform: moved
-                              ? `translate3d(${video.x}px, ${video.y}px, 0)`
-                              : 'none',
+                          transform: moved ? `translate3d(${video.x}px, ${video.y}px, 0)` : 'none',
                       }
                     : {
                           transform: moved
@@ -291,7 +299,7 @@ export function TvStageRail() {
     const showQr = useYouTubeStore((s) => s.room?.showQRInPlayer ?? true);
     const chat = useRoomChat();
     const { now, upcoming } = useRoomLineup();
-    const { layout } = useStageLayout();
+    const { layout, height } = useStageLayout();
     const open = useStageRailStore((s) => s.open);
     const race = useCheerRaceStore((s) => s.standings);
     const winner = useCheerRaceStore((s) => s.winner);
@@ -339,10 +347,13 @@ export function TvStageRail() {
         };
     }, []);
 
-    const lines = chat.slice(-CHAT_ON_TV);
+    // Short screen on its side (a phone as the big screen): tighter panel, fewer lines.
+    const short = !layout.portrait && height < SHORT_SCREEN_PX;
+    const narrow = !layout.portrait && layout.rail.w < NARROW_RAIL_PX;
+    const lines = chat.slice(short ? -2 : -CHAT_ON_TV);
     // Portrait with no song: a small chat strip under the join screen (which has the QR already).
     const compact = layout.portrait && !playingId;
-    const next = upcoming.slice(0, UP_NEXT);
+    const next = upcoming.slice(0, short ? 2 : UP_NEXT);
 
     return (
         <aside
@@ -350,7 +361,9 @@ export function TvStageRail() {
                 'ahk-stage-rail pointer-events-none absolute left-0 top-0 z-[45] flex flex-col overflow-hidden border-white/10 bg-[#0b0a12] text-white',
                 layout.portrait
                     ? 'ahk-stage-rail--bottom gap-3 border-t px-4 pt-4'
-                    : 'gap-4 border-l px-5 py-6',
+                    : short
+                      ? 'gap-2 border-l px-3 py-3'
+                      : 'gap-4 border-l px-5 py-6',
                 open ? 'ahk-stage-rail--open' : 'ahk-stage-rail--closed',
             )}
             style={{
@@ -366,7 +379,12 @@ export function TvStageRail() {
             aria-label={t('title')}
         >
             {roomId && showQr && !compact ? (
-                <div className="flex items-center gap-3">
+                <div
+                    className={cn(
+                        'flex shrink-0',
+                        narrow ? 'flex-col items-start gap-1' : 'items-center gap-3',
+                    )}
+                >
                     <div className="shrink-0 rounded-xl bg-white p-1">
                         <QRCode
                             value={generateShareableUrl({
@@ -374,7 +392,7 @@ export function TvStageRail() {
                                 password: resolveRoomPasswordForShare(roomPassword ?? undefined),
                                 locale,
                             })}
-                            size={92}
+                            size={short ? 64 : 92}
                             qrStyle="dots"
                             eyeRadius={5}
                             quietZone={2}
@@ -387,7 +405,12 @@ export function TvStageRail() {
                         <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
                             {tPage('tvRoomCode')}
                         </p>
-                        <p className="font-mono text-3xl font-bold tabular-nums tracking-widest">
+                        <p
+                            className={cn(
+                                'font-mono font-bold tabular-nums tracking-widest',
+                                short ? 'text-xl' : 'text-3xl',
+                            )}
+                        >
                             {roomId}
                         </p>
                     </div>
@@ -431,12 +454,29 @@ export function TvStageRail() {
                     <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                         {t('singingNow')}
                     </p>
-                    <SingerChip singer={now.singer} size="lg" className="max-w-full" />
-                    <p className="line-clamp-2 text-sm text-white/80">{now.video.title}</p>
+                    <SingerChip
+                        singer={now.singer}
+                        size={short ? 'md' : 'lg'}
+                        className="max-w-full"
+                    />
+                    <p
+                        className={cn(
+                            'text-sm text-white/80',
+                            short ? 'line-clamp-1' : 'line-clamp-2',
+                        )}
+                    >
+                        {now.video.title}
+                    </p>
                 </section>
             ) : null}
 
-            <section className={cn('space-y-2', compact && 'hidden')}>
+            <section
+                className={cn(
+                    'min-h-0 flex-1 overflow-hidden',
+                    short ? 'space-y-1' : 'space-y-2',
+                    compact && 'hidden',
+                )}
+            >
                 <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
                     {t('upNext')}
                 </p>
@@ -456,7 +496,10 @@ export function TvStageRail() {
                                     <SingerChip
                                         singer={entry.singer ?? { ...HOUSE, stageName: t('house') }}
                                         size="md"
-                                        className="max-w-full px-3 text-base"
+                                        className={cn(
+                                            'max-w-full',
+                                            short ? 'px-2.5 text-sm' : 'px-3 text-base',
+                                        )}
                                     />
                                 </div>
                                 <p className="truncate pl-7 text-sm text-white/80">
@@ -473,14 +516,17 @@ export function TvStageRail() {
                 ) : null}
             </section>
 
-            <div className="min-h-0 flex-1" />
+            {compact ? <div className="min-h-0 flex-1" /> : null}
 
             {lines.length > 0 ? (
-                <ol className="space-y-1.5" aria-label="Party chat">
+                <ol className="shrink-0 space-y-1.5" aria-label="Party chat">
                     {lines.map((line) => (
                         <li
                             key={line.id}
-                            className="ahk-enter rounded-2xl bg-white/[0.06] px-3 py-2 text-base leading-snug"
+                            className={cn(
+                                'ahk-enter rounded-2xl bg-white/[0.06] leading-snug',
+                                short ? 'px-2.5 py-1.5 text-sm' : 'px-3 py-2 text-base',
+                            )}
                         >
                             <span className="mr-1" aria-hidden>
                                 {line.emoji}

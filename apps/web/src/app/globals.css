@@ -699,12 +699,18 @@ body {
     bottom: auto;
     width: var(--ahk-stage-w, 100%);
     height: var(--ahk-stage-h, 100%);
+    /* Small boxes (a phone): lay out larger, then scale down to fit the video box. */
+    width: calc(var(--ahk-stage-w, 100%) / var(--ahk-stage-fit, 1));
+    height: calc(var(--ahk-stage-h, 100%) / var(--ahk-stage-fit, 1));
+    transform: scale(var(--ahk-stage-fit, 1));
+    transform-origin: 0 0;
     overflow: hidden;
     transition:
         top 0.7s var(--ahk-ease-out),
         left 0.7s var(--ahk-ease-out),
         width 0.7s var(--ahk-ease-out),
-        height 0.7s var(--ahk-ease-out);
+        height 0.7s var(--ahk-ease-out),
+        transform 0.7s var(--ahk-ease-out);
 }
 
 /* Race track fades in with the race. */
