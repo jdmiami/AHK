@@ -22,7 +22,7 @@ import { useYouTubeStore } from '@/store/youtubeStore';
 const CHAT_OPEN_MS = 15_000;
 const UP_NEXT = 3;
 /** Minimum height the "Up next" card is laid out at before being scaled into the video box. */
-const OVERLAY_DESIGN_PX = 540;
+const OVERLAY_DESIGN_PX = 400;
 /** Below this height (landscape) the panel goes compact: a phone on its side. */
 const SHORT_SCREEN_PX = 520;
 /** Narrower than this, the room code goes under the QR instead of beside it. */
