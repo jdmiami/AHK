@@ -11,6 +11,8 @@ export const STAGE_RAIL_FRACTION = 0.28;
 export const PORTRAIT_RAIL_FRACTION = 0.3;
 /** Race track width as a share of the screen's short side. */
 const BAND_FRACTION = 0.09;
+/** Fight floor height as a share of the screen's short side. */
+export const FLOOR_FRACTION = 0.2;
 const VIDEO_RATIO = 9 / 16;
 
 export interface Box {
@@ -32,6 +34,11 @@ export interface StageOptions {
     hasVideo?: boolean;
     /** Safe-area insets (notch, home bar) to keep the video clear of. */
     insets?: Partial<StageInsets>;
+    /**
+     * Shape of the cheer game's space while it is on: 'loop' is the race track around the
+     * video, 'floor' is the fight floor under it. Default 'loop'.
+     */
+    arena?: 'loop' | 'floor';
 }
 
 export interface StageLayout {
@@ -47,6 +54,8 @@ export interface StageLayout {
     track: Box;
     /** Where the panel sits when it is open. */
     rail: Box;
+    /** The fight floor under the video (zero height when there is no fight). */
+    floor: Box;
 }
 
 export function isPortraitStage(width: number, height: number): boolean {
@@ -65,16 +74,18 @@ export function stageLayout(
     raceOn: boolean,
     options: StageOptions = {},
 ): StageLayout {
-    const band = raceOn ? Math.round(Math.min(width, height) * BAND_FRACTION) : 0;
+    const fight = raceOn && options.arena === 'floor';
+    const band = raceOn && !fight ? Math.round(Math.min(width, height) * BAND_FRACTION) : 0;
+    const floorH = fight ? Math.round(Math.min(width, height) * FLOOR_FRACTION) : 0;
     if (isPortraitStage(width, height)) {
-        return portraitLayout(width, height, railOpen, band, options);
+        return portraitLayout(width, height, railOpen, band, floorH, options);
     }
     // Safe-area edges (an iPad's home bar, a rounded corner) stay clear of the video.
     const { top = 0, right = 0, bottom = 0, left = 0 } = options.insets ?? {};
     const railW = width * STAGE_RAIL_FRACTION;
     const areaW = (railOpen ? width - railW : width - right) - left;
     const innerW = Math.max(1, areaW - band * 2);
-    const innerH = Math.max(1, height - top - bottom - band * 2);
+    const innerH = Math.max(1, height - top - bottom - band * 2 - floorH);
     const scale = Math.min(innerW / width, innerH / height, 1);
     const w = width * scale;
     const h = height * scale;
@@ -86,6 +97,7 @@ export function stageLayout(
         band,
         track: withTrack(video, band),
         rail: { x: width - railW, y: 0, w: railW, h: height },
+        floor: { x: left, y: height - bottom - floorH, w: Math.max(0, areaW), h: floorH },
     };
 }
 
@@ -94,6 +106,7 @@ function portraitLayout(
     height: number,
     railOpen: boolean,
     band: number,
+    floorH: number,
     { hasVideo = true, insets = {} }: StageOptions,
 ): StageLayout {
     const top = insets.top ?? 0;
@@ -104,17 +117,21 @@ function portraitLayout(
     const y = top + band;
     let video: Box;
     let rail: Box;
+    let floor: Box;
     if (hasVideo) {
-        // Full-width 16:9 video on top; the panel always has the rest of the screen.
+        // Full-width 16:9 video on top, the fight floor (if any) under it; the panel always
+        // has the rest of the screen.
         video = { x, y, w: innerW, h: innerW * VIDEO_RATIO };
-        const railY = Math.ceil(video.y + video.h + band);
+        floor = { x: 0, y: video.y + video.h + band, w: width, h: floorH };
+        const railY = Math.ceil(floor.y + floorH);
         rail = { x: 0, y: railY, w: width, h: Math.max(0, height - railY) };
     } else {
         // Idle screen (QR to join): it has fixed-size parts, so it is scaled whole (like the
         // landscape video) into the space above the chat strip.
         const railH = Math.round(height * PORTRAIT_RAIL_FRACTION);
         const bottom = railOpen ? railH : (insets.bottom ?? 0);
-        const availH = Math.max(1, height - bottom - y - band);
+        floor = { x: 0, y: height - bottom - floorH, w: width, h: floorH };
+        const availH = Math.max(1, height - bottom - floorH - y - band);
         const fit = Math.min(innerW / width, availH / height, 1);
         const w = width * fit;
         const h = height * fit;
@@ -128,5 +145,6 @@ function portraitLayout(
         band,
         track: withTrack(video, band),
         rail,
+        floor,
     };
 }

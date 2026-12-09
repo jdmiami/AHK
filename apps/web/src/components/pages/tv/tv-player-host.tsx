@@ -1,5 +1,6 @@
 'use client';
 
+import { TvCheerFight } from '@/components/stage-rail/tv-cheer-fight';
 import { TvCheerRace, TvStageArea, TvStageRail } from '@/components/stage-rail/tv-stage-rail';
 import { KeyEngineLauncher } from '@/components/player/key-engine-launcher';
 import { TvPlaybackUnlock } from '@/components/player/tv-playback-unlock';
@@ -413,6 +414,7 @@ function TvPlayerHostInner({ onOpenSettingsAction }: TvPlayerHostProps) {
 
             {/* Nothing sits on the video: lineup, chat, cheers and the announcer live in the side panel. */}
             <TvCheerRace />
+            <TvCheerFight />
             <TvStageRail />
             <KeyEngineLauncher />
             <TvPlaybackUnlock />

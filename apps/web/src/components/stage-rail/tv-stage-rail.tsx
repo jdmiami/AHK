@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Flag } from 'lucide-react';
+import { Flag, Swords } from 'lucide-react';
 import { QRCode } from 'react-qrcode-logo';
 import { CHAT_ON_TV, resolveRoomPasswordForShare, type ReactionEvent } from '@vkara/room';
 
@@ -14,6 +14,7 @@ import { generateShareableUrl } from '@/lib/room-share';
 import { stageLayout } from '@/lib/stage-layout';
 import { cn } from '@/lib/utils';
 import { useCurrentLocale, useScopedI18n } from '@/locales/client';
+import { finishCheerRound } from '@/store/cheerGameStore';
 import { useCheerRaceStore, type RaceStanding } from '@/store/cheerRaceStore';
 import { useCountdownStore } from '@/store/countdownTimersStore';
 import { useStageRailStore } from '@/store/stageRailStore';
@@ -38,15 +39,24 @@ const toStanding = (r: Racer): RaceStanding => ({
     combo: r.combo,
 });
 
-/** Current stage layout (viewport, panel, race, song loaded, notch). */
-function useStageLayout(raceOverride?: boolean) {
+/**
+ * Current stage layout (viewport, panel, cheer game, song loaded, notch). A game's own drawing
+ * passes `forGame` to get its space laid out whether or not a round is on.
+ */
+export function useStageLayout(forGame?: 'race' | 'fight') {
     const open = useStageRailStore((s) => s.open);
     const raceOn = useStageRailStore((s) => s.raceOn);
+    const game = useStageRailStore((s) => s.game);
     const hasVideo = useYouTubeStore((s) => Boolean(s.room?.playingNow));
     const { width, height } = useViewportSize();
     const insets = useSafeInsets();
-    const layout = stageLayout(width, height, open, raceOverride ?? raceOn, { hasVideo, insets });
-    return { layout, open, raceOn, hasVideo, width, height };
+    const arena = (forGame ?? game) === 'fight' ? 'floor' : 'loop';
+    const layout = stageLayout(width, height, open, forGame ? true : raceOn, {
+        hasVideo,
+        insets,
+        arena,
+    });
+    return { layout, open, raceOn, game, hasVideo, width, height };
 }
 
 /** The video (or idle screen), placed in the largest box left free by the panel and track. */
@@ -100,7 +110,11 @@ export function TvStageArea({ children }: { children: React.ReactNode }) {
  * The road only appears while a race is on; the video shrinks inside it, nothing on top.
  */
 export function TvCheerRace() {
-    const { layout, raceOn, width, height } = useStageLayout(true);
+    const { layout, raceOn: anyGameOn, game, width, height } = useStageLayout('race');
+    const active = game === 'race';
+    const raceOn = anyGameOn && active;
+    const activeRef = useRef(active);
+    activeRef.current = active;
     const racers = useRef(new Map<string, Racer>());
     const nodes = useRef(new Map<string, HTMLDivElement>());
     const [ids, setIds] = useState<string[]>([]);
@@ -112,12 +126,17 @@ export function TvCheerRace() {
     const sync = useCallback(() => {
         const next = [...racers.current.keys()];
         setIds((prev) => (prev.join() === next.join() ? prev : next));
-        useCheerRaceStore.getState().set({ standings: standings(racers.current).map(toStanding) });
+        if (!activeRef.current) return; // the fight owns the panel and the stage
+        useCheerRaceStore.getState().set({
+            game: 'race',
+            standings: standings(racers.current).map(toStanding),
+        });
         useStageRailStore.getState().setRaceOn(racers.current.size > 0 || finished.current);
     }, []);
 
     const onCheer = useCallback(
         (reaction: ReactionEvent) => {
+            if (!activeRef.current) return; // this round is a fight
             if (finished.current) return; // victory moment: the next race starts after it
             tapRacer(racers.current, reaction, Date.now());
             sync();
@@ -145,6 +164,7 @@ export function TvCheerRace() {
                     finished.current = false;
                     useCheerRaceStore.getState().set({ winner: null, standings: [] });
                     sync();
+                    finishCheerRound('race');
                 }, RACE.winHoldMs);
             }
             const { track } = layoutRef.current;
@@ -166,6 +186,7 @@ export function TvCheerRace() {
 
     useEffect(
         () => () => {
+            if (!activeRef.current) return;
             useStageRailStore.getState().setRaceOn(false);
             useCheerRaceStore.getState().set({ standings: [], winner: null });
         },
@@ -304,6 +325,7 @@ export function TvStageRail() {
     const open = useStageRailStore((s) => s.open);
     const race = useCheerRaceStore((s) => s.standings);
     const winner = useCheerRaceStore((s) => s.winner);
+    const fight = useCheerRaceStore((s) => s.game) === 'fight';
 
     const [chatUntil, setChatUntil] = useState(0);
     const [, setTick] = useState(0);
@@ -421,12 +443,16 @@ export function TvStageRail() {
             {winner ? (
                 <section
                     role="status"
-                    aria-label={tParty('raceTitle')}
+                    aria-label={fight ? tParty('fightTitle') : tParty('raceTitle')}
                     className="ahk-enter paper-torn bg-paper-mustard px-4 py-3 text-paper-ink"
                 >
                     <p className="flex items-center gap-2 font-display text-xl leading-none">
-                        <Flag className="h-4 w-4" aria-hidden />
-                        {tParty('raceTitle')}
+                        {fight ? (
+                            <Swords className="h-4 w-4" aria-hidden />
+                        ) : (
+                            <Flag className="h-4 w-4" aria-hidden />
+                        )}
+                        {fight ? tParty('fightTitle') : tParty('raceTitle')}
                     </p>
                     <p className="mt-1 text-[min(3.4vh,1.9rem)] font-bold leading-tight">
                         <span className="mr-2">{winner.emoji}</span>
@@ -436,7 +462,7 @@ export function TvStageRail() {
                         >
                             {winner.name}
                         </span>{' '}
-                        {tParty('raceWins')}
+                        {fight ? tParty('fightWins') : tParty('raceWins')}
                     </p>
                     {race.length > 1 ? (
                         <ol className="mt-2 space-y-0.5 text-sm text-paper-ink/85">
@@ -446,7 +472,11 @@ export function TvStageRail() {
                                         {['🥇', '🥈', '🥉'][i]} {r.emoji} {r.name}
                                     </span>
                                     <span className="tabular-nums text-paper-ink/70">
-                                        {Math.round(r.progress * 100)}%
+                                        {fight
+                                            ? r.progress > 0
+                                                ? `♥ ${Math.round(r.progress * 100)}`
+                                                : 'K.O.'
+                                            : `${Math.round(r.progress * 100)}%`}
                                     </span>
                                 </li>
                             ))}

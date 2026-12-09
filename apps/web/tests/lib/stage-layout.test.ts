@@ -41,6 +41,20 @@ describe('stageLayout — landscape (TV, laptop)', () => {
         expect(l.scale).toBe(1);
     });
 
+    it('puts the fight floor under the video, nothing on top of it', () => {
+        const l = stageLayout(1920, 1080, false, true, { arena: 'floor' });
+        expect(l.band).toBe(0);
+        expect(l.floor.h).toBeGreaterThan(0);
+        expect(l.floor.y + l.floor.h).toBeCloseTo(1080);
+        expect(l.video.y + l.video.h).toBeLessThanOrEqual(l.floor.y + 0.5);
+        expect(l.video.w / l.video.h).toBeCloseTo(16 / 9);
+    });
+
+    it('keeps the fight floor beside the open panel', () => {
+        const l = stageLayout(1920, 1080, true, true, { arena: 'floor' });
+        expect(l.floor.x + l.floor.w).toBeLessThanOrEqual(l.rail.x + 0.5);
+    });
+
     it('leaves a track band around the video during a race', () => {
         const l = stageLayout(1920, 1080, false, true);
         expect(l.band).toBeGreaterThan(0);
@@ -85,5 +99,13 @@ describe('stageLayout — portrait (phone held upright)', () => {
         expect(l.video.y + l.video.h).toBeLessThanOrEqual(l.rail.y + 0.5);
         expect(l.video.w / l.video.h).toBeCloseTo(W / H);
         expect(l.video.x + l.video.w / 2).toBeCloseTo(W / 2);
+    });
+});
+
+describe('stageLayout — fight floor in portrait', () => {
+    it('sits between the video and the panel', () => {
+        const l = stageLayout(390, 844, true, true, { arena: 'floor' });
+        expect(l.floor.y).toBeGreaterThanOrEqual(l.video.y + l.video.h - 0.5);
+        expect(l.rail.y).toBeGreaterThanOrEqual(l.floor.y + l.floor.h - 0.5);
     });
 });

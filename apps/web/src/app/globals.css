@@ -828,6 +828,171 @@ body {
     opacity: 1;
 }
 
+/* Cheer fight: a paper floor under the video, colour-stroked stick men on it. */
+.ahk-fight-floor {
+    border-top: 3px dashed rgb(45 42 38 / 0.55);
+    background-color: #c9b48f;
+    background-image: var(--paper-fibre);
+    overflow: hidden;
+}
+
+.ahk-fight-floor__vs {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-6deg);
+    font-size: 4rem;
+    line-height: 1;
+    color: rgb(45 42 38 / 0.16);
+}
+
+.ahk-fighter {
+    will-change: transform;
+}
+
+.ahk-fighter__body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 0;
+}
+
+.ahk-fighter[data-facing='-1'] .ahk-fighter__body {
+    transform: scaleX(-1);
+}
+
+.ahk-fighter__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(2px 3px 0 rgb(0 0 0 / 0.3));
+}
+
+.ahk-fighter__shadow {
+    fill: rgb(0 0 0 / 0.25);
+}
+
+.ahk-fighter__pose {
+    display: none;
+}
+
+.ahk-fighter[data-pose='idle'] .ahk-fighter__pose--idle,
+.ahk-fighter[data-pose='walk'] .ahk-fighter__pose--walk,
+.ahk-fighter[data-pose='punch'] .ahk-fighter__pose--punch,
+.ahk-fighter[data-pose='kick'] .ahk-fighter__pose--kick,
+.ahk-fighter[data-pose='hit'] .ahk-fighter__pose--hit,
+.ahk-fighter[data-pose='ko'] .ahk-fighter__pose--ko,
+.ahk-fighter[data-pose='win'] .ahk-fighter__pose--win {
+    display: inline;
+}
+
+.ahk-fighter[data-pose='idle'] .ahk-fighter__svg,
+.ahk-fighter[data-pose='walk'] .ahk-fighter__svg {
+    animation: ahk-fighter-bob 0.5s ease-in-out infinite alternate;
+}
+
+.ahk-fighter[data-pose='win'] .ahk-fighter__svg {
+    animation: ahk-fighter-bob 0.25s ease-in-out infinite alternate;
+}
+
+.ahk-fighter[data-pose='ko'] .ahk-fighter__shadow {
+    display: none;
+}
+
+.ahk-fighter__face--ko {
+    opacity: 0.55;
+}
+
+@keyframes ahk-fighter-bob {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-4%);
+    }
+}
+
+.ahk-fighter__label {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    margin-bottom: 0.2rem;
+    text-align: center;
+}
+
+.ahk-fighter__name {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.85rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-shadow:
+        0 1px 0 #fff8e8,
+        0 -1px 0 #fff8e8,
+        1px 0 0 #fff8e8,
+        -1px 0 0 #fff8e8;
+}
+
+.ahk-fighter__hp {
+    display: block;
+    height: 0.45rem;
+    margin: 0.15rem auto 0;
+    width: 80%;
+    border: 2px solid #2d2a26;
+    border-radius: 999px;
+    background: #fff8e8;
+    overflow: hidden;
+}
+
+.ahk-fighter__hp-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background-color: #7fb069;
+    transition: width 0.2s ease;
+}
+
+.ahk-fighter__burst {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 10%;
+    padding: 0.1rem 0.45rem;
+    white-space: nowrap;
+    font-size: 1.4rem;
+    line-height: 1.1;
+    color: #2d2a26;
+    background: #f4c542;
+    border: 2px solid #2d2a26;
+    box-shadow: 3px 4px 0 rgb(0 0 0 / 0.35);
+    transform: translateX(-50%) rotate(-8deg);
+}
+
+.ahk-fighter[data-pose='hit'] .ahk-fighter__burst {
+    display: block;
+    animation: ahk-fighter-pow 0.32s ease-out;
+}
+
+.ahk-fighter[data-pose='ko'] .ahk-fighter__burst {
+    display: block;
+    top: 45%;
+    background: #e85d3f;
+    color: #fff8e8;
+}
+
+@keyframes ahk-fighter-pow {
+    from {
+        transform: translateX(-50%) rotate(-8deg) scale(0.4);
+    }
+    to {
+        transform: translateX(-50%) rotate(-8deg) scale(1);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .ahk-stage-area,
     .ahk-stage-area--portrait,
@@ -836,5 +1001,12 @@ body {
     .ahk-race,
     [data-tv-route] .tv-next-up-overlay.tv-next-up-overlay {
         transition: none;
+    }
+
+    .ahk-fighter__svg,
+    .ahk-fighter__burst,
+    .ahk-fighter[data-pose] .ahk-fighter__svg,
+    .ahk-fighter[data-pose] .ahk-fighter__burst {
+        animation: none;
     }
 }
