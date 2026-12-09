@@ -59,7 +59,7 @@ export const MobileBottomNav = forwardRef<HTMLElement, MobileBottomNavProps>(
             <nav
                 ref={ref}
                 className={cn(
-                    'border-t bg-background px-page-gutter pb-safe-offset pt-1',
+                    'border-t-2 border-dashed border-foreground/35 bg-secondary bg-[image:var(--paper-fibre)] px-page-gutter pb-safe-offset pt-1',
                     className,
                 )}
                 aria-label={t('mainNavigation')}
@@ -71,7 +71,7 @@ export const MobileBottomNav = forwardRef<HTMLElement, MobileBottomNavProps>(
                         className="ahk-nav-indicator pointer-events-none absolute inset-y-1 left-0 flex w-1/5 justify-center"
                         style={{ transform: `translate3d(${activeIndex * 100}%, 0, 0)` }}
                     >
-                        <span className="h-full w-[72%] rounded-xl bg-primary/10 shadow-[var(--ahk-glow-primary)] dark:bg-primary/15" />
+                        <span className="paper-wobble h-full w-[72%] -rotate-2 bg-paper-mustard shadow-[var(--ahk-glow-drop)]" />
                     </span>
                     <NavItem
                         active={activePrimary === 'search'}
@@ -113,7 +113,7 @@ export const MobileBottomNav = forwardRef<HTMLElement, MobileBottomNavProps>(
                                 className={cn(
                                     'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-2 text-[0.65rem] font-medium transition-colors',
                                     !isPrimary(currentTab)
-                                        ? 'text-primary'
+                                        ? 'text-paper-ink'
                                         : 'text-muted-foreground hover:text-foreground',
                                 )}
                             >
@@ -154,7 +154,7 @@ function NavIconBadge({ count }: { count: number }) {
                 'pointer-events-none absolute -right-2.5 -top-1.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full border px-1',
                 'text-[10px] font-semibold tabular-nums leading-none',
                 hasItems
-                    ? 'border-primary/30 bg-primary text-primary-foreground'
+                    ? 'border-background bg-primary text-primary-foreground'
                     : 'border-border/80 bg-muted text-muted-foreground',
             )}
             aria-hidden
@@ -189,9 +189,7 @@ function NavItem({
             onFocus={onPrefetch}
             className={cn(
                 'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-2 text-[0.65rem] font-medium transition-colors',
-                active
-                    ? 'text-primary [&>span>svg]:drop-shadow-[var(--ahk-glow-drop)]'
-                    : 'text-muted-foreground hover:text-foreground',
+                active ? 'text-paper-ink' : 'text-muted-foreground hover:text-foreground',
             )}
             aria-current={active ? 'page' : undefined}
             aria-label={ariaLabel ?? label}

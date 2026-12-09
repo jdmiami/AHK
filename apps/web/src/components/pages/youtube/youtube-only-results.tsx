@@ -34,8 +34,8 @@ export function YoutubeOnlyResults({
                 type="button"
                 onClick={() => setOpen(true)}
                 className={cn(
-                    'flex w-full items-center gap-2.5 rounded-xl border border-border/60 bg-muted/40 px-3 py-2.5 text-left text-sm',
-                    'transition-colors hover:bg-muted/70 active:bg-muted',
+                    'paper-wobble flex w-full items-center gap-2.5 bg-paper-tomato/15 px-3 py-2.5 text-left text-sm font-bold',
+                    'transition-colors hover:bg-paper-tomato/25 active:bg-paper-tomato/30',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     className,
                 )}
@@ -43,7 +43,7 @@ export function YoutubeOnlyResults({
                 data-testid="youtube-only-results"
             >
                 <Youtube className="h-4 w-4 shrink-0 text-red-500" aria-hidden />
-                <span className="min-w-0 flex-1 truncate text-muted-foreground">
+                <span className="min-w-0 flex-1 truncate text-foreground">
                     {t('youtubeOnlyCount', { count: videos.length })}
                 </span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />

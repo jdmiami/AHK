@@ -10,6 +10,11 @@ export default {
     ],
     theme: {
         extend: {
+            fontFamily: {
+                sans: ['var(--font-paper-body)', 'ui-rounded', 'Arial', 'Helvetica', 'sans-serif'],
+                display: ['var(--font-paper-display)', 'var(--font-paper-body)', 'cursive'],
+                mono: ['var(--font-geist-mono)', 'ui-monospace', 'monospace'],
+            },
             colors: {
                 background: 'hsl(var(--background))',
                 foreground: 'hsl(var(--foreground))',
@@ -45,6 +50,14 @@ export default {
                     pink: 'hsl(var(--neon-pink))',
                     cyan: 'hsl(var(--neon-cyan))',
                     violet: 'hsl(var(--neon-violet))',
+                },
+                paper: {
+                    tomato: 'hsl(var(--paper-tomato))',
+                    blue: 'hsl(var(--paper-blue))',
+                    mustard: 'hsl(var(--paper-mustard))',
+                    green: 'hsl(var(--paper-green))',
+                    cream: 'hsl(var(--paper-cream))',
+                    ink: 'hsl(var(--paper-ink))',
                 },
                 border: 'hsl(var(--border))',
                 input: 'hsl(var(--input))',

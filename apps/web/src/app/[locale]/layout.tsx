@@ -4,7 +4,7 @@ import { ReactNode, Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import Script from 'next/script';
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist_Mono, Gochi_Hand, Nunito } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
 import { GoogleAnalytics } from '@next/third-parties/google';
 import { CloudflareWebAnalytics } from '@/components/analytics/cloudflare-web-analytics';
@@ -25,8 +25,15 @@ import { env } from '@/env';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import { getI18n, getStaticParams, setStaticParamsLocale } from '@/locales/server';
 
-const geistSans = Geist({
-    variable: '--font-geist-sans',
+/** Paper Cutout look: rounded, legible body text and a handwritten display face. */
+const paperBody = Nunito({
+    variable: '--font-paper-body',
+    subsets: ['latin', 'latin-ext'],
+});
+
+const paperDisplay = Gochi_Hand({
+    variable: '--font-paper-display',
+    weight: '400',
     subsets: ['latin'],
 });
 
@@ -61,8 +68,8 @@ export const viewport: Viewport = {
     initialScale: 1,
     viewportFit: 'cover',
     themeColor: [
-        { media: '(prefers-color-scheme: light)', color: '#faf7ff' },
-        { media: '(prefers-color-scheme: dark)', color: '#07060b' },
+        { media: '(prefers-color-scheme: light)', color: '#e9dcc3' },
+        { media: '(prefers-color-scheme: dark)', color: '#1e2433' },
     ],
 };
 
@@ -88,7 +95,9 @@ export default async function RootLayout({
 
     return (
         <html lang={appLocale} dir={dir} suppressHydrationWarning>
-            <body className={`${geistSans.variable} ${geistMono.variable} antialiased cursor-auto`}>
+            <body
+                className={`${paperBody.variable} ${paperDisplay.variable} ${geistMono.variable} antialiased cursor-auto`}
+            >
                 {/* Guarded API shims for old Smart TV engines (Tizen 6.0 ≈ Chrome 76);
                     no-op on modern browsers. Must run before any app chunk. */}
                 <Script src="/tv-polyfills.js" strategy="beforeInteractive" />

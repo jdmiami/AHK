@@ -26,12 +26,12 @@ export function TvSingerBadge() {
                     singer={now.singer}
                     size="lg"
                     suffix={t('tvSinging')}
-                    className="bg-black/75 shadow-lg backdrop-blur"
+                    className="-rotate-1 bg-card shadow-[4px_5px_0_rgb(0_0_0_/_0.35)]"
                 />
             ) : null}
             {next.length > 0 ? (
-                <div className="w-full rounded-2xl bg-black/75 px-5 py-4 text-white shadow-lg backdrop-blur">
-                    <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-white/60">
+                <div className="paper-tape w-full rotate-1 bg-card bg-[image:var(--paper-fibre)] px-5 py-4 text-foreground shadow-[4px_5px_0_rgb(0_0_0_/_0.35)]">
+                    <p className="mb-2 font-display text-2xl leading-none text-paper-mustard">
                         {t('upNext')}
                     </p>
                     <ol className="space-y-2">
@@ -40,7 +40,7 @@ export function TvSingerBadge() {
                                 key={`${entry.video.id}-${entry.position}`}
                                 className="flex min-w-0 items-center gap-2"
                             >
-                                <span className="w-6 shrink-0 text-right text-lg tabular-nums text-white/50">
+                                <span className="w-6 shrink-0 text-right font-display text-xl tabular-nums text-muted-foreground">
                                     {entry.position}
                                 </span>
                                 <SingerChip
@@ -48,14 +48,14 @@ export function TvSingerBadge() {
                                     size="md"
                                     className="shrink-0 px-3 text-base"
                                 />
-                                <span className="min-w-0 truncate text-lg text-white/90">
+                                <span className="min-w-0 truncate text-lg text-foreground/90">
                                     {entry.video.title}
                                 </span>
                             </li>
                         ))}
                     </ol>
                     {upcoming.length > next.length ? (
-                        <p className="mt-2 text-sm text-white/50">
+                        <p className="mt-2 text-sm text-muted-foreground">
                             {t('more', { count: upcoming.length - next.length })}
                         </p>
                     ) : null}

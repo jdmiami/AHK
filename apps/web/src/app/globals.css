@@ -254,7 +254,7 @@ html[data-vkara-remote-chrome='full'] {
 }
 
 body {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: var(--font-paper-body), ui-rounded, Arial, Helvetica, sans-serif;
 
     /* Remove input number arrows */
     /* Chrome, Safari, Edge, Opera */
@@ -272,79 +272,106 @@ body {
 }
 
 /*
- * AHK "neon lounge" palette. Semantic shadcn tokens keep their roles (surfaces stay quiet);
- * the neon accents live in --primary (magenta), --ring (cyan) and the --neon-* utilities.
- * Light theme uses darkened accents so text on them stays WCAG AA.
+ * AHK "Paper Cutout" palette: a kids' craft-table TV show. Kraft paper surfaces, construction
+ * paper accents (tomato, blue, mustard, green), ink text. Light = kraft paper, dark = navy
+ * construction paper for dim rooms. Accent text pairs are checked for WCAG AA.
+ * The --neon-* and --ahk-glow-* names are kept so existing components pick up the new look;
+ * glows become offset paper shadows.
  */
 @layer base {
     :root {
-        --background: 262 100% 98%;
-        --foreground: 252 41% 12%;
-        --card: 0 0% 100%;
-        --card-foreground: 252 41% 12%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 252 41% 12%;
-        --primary: 324 100% 42%;
+        --paper-tomato: 10 65% 48%;
+        --paper-blue: 209 52% 39%;
+        --paper-mustard: 44 89% 61%;
+        --paper-green: 108 31% 45%;
+        --paper-cream: 42 100% 95%;
+        --paper-ink: 34 8% 16%;
+        --paper-shadow-rgb: 60, 40, 20;
+        --background: 39 46% 84%;
+        --foreground: 34 8% 16%;
+        --card: 42 100% 95%;
+        --card-foreground: 34 8% 16%;
+        --popover: 42 100% 95%;
+        --popover-foreground: 34 8% 16%;
+        --primary: 10 65% 48%;
         --primary-foreground: 0 0% 100%;
-        --primary-rgb: 214, 0, 127;
-        --secondary: 261 58% 95%;
-        --secondary-foreground: 252 41% 12%;
-        --muted: 261 58% 95%;
-        --muted-foreground: 253 14% 46%;
-        --accent: 261 67% 94%;
-        --accent-foreground: 252 41% 12%;
-        --destructive: 352 70% 50%;
+        --primary-rgb: 201, 69, 43;
+        --secondary: 39 44% 78%;
+        --secondary-foreground: 34 8% 16%;
+        --muted: 39 44% 80%;
+        --muted-foreground: 35 18% 33%;
+        --accent: 44 80% 82%;
+        --accent-foreground: 34 8% 16%;
+        --destructive: 0 62% 42%;
         --destructive-foreground: 0 0% 100%;
-        --border: 260 41% 91%;
-        --input: 260 41% 91%;
-        --ring: 188 100% 33%;
-        --neon-pink: 324 100% 42%;
-        --neon-cyan: 188 100% 33%;
-        --neon-violet: 252 70% 55%;
-        --ahk-glow-primary: 0 0 18px rgba(214, 0, 127, 0.28);
-        --ahk-glow-secondary: 0 0 18px rgba(0, 146, 168, 0.28);
-        --ahk-glow-drop: 0 0 8px rgba(214, 0, 127, 0.35);
-        --ahk-glow-text: 0 0 18px rgba(214, 0, 127, 0.25);
-        --chart-1: 324 100% 42%;
-        --chart-2: 188 100% 33%;
-        --chart-3: 252 70% 55%;
-        --chart-4: 43 90% 50%;
-        --chart-5: 160 60% 40%;
-        --radius: 0.75rem;
+        --border: 38 35% 67%;
+        --input: 38 35% 67%;
+        --ring: 209 52% 39%;
+        --neon-pink: 10 65% 48%;
+        --neon-cyan: 209 52% 39%;
+        --neon-violet: 108 31% 40%;
+        --ahk-glow-primary: 3px 4px 0 rgba(60, 40, 20, 0.28);
+        --ahk-glow-secondary: 3px 4px 0 rgba(60, 40, 20, 0.22);
+        --ahk-glow-drop: 2px 3px 0 rgba(60, 40, 20, 0.3);
+        --ahk-glow-text: 2px 2px 0 rgba(60, 40, 20, 0.18);
+        --chart-1: 10 65% 48%;
+        --chart-2: 209 52% 39%;
+        --chart-3: 44 89% 50%;
+        --chart-4: 108 31% 45%;
+        --chart-5: 34 8% 30%;
+        --radius: 0.6rem;
+        /* Paper fibre texture laid over flat surfaces. */
+        --paper-fibre: repeating-linear-gradient(
+            12deg,
+            rgba(120, 90, 50, 0.05) 0 2px,
+            transparent 2px 7px
+        );
     }
     .dark {
-        --background: 252 29% 3%;
-        --foreground: 260 100% 97%;
-        --card: 251 27% 8%;
-        --card-foreground: 260 100% 97%;
-        --popover: 251 27% 8%;
-        --popover-foreground: 260 100% 97%;
-        --primary: 324 100% 59%;
-        --primary-foreground: 252 29% 3%;
-        --primary-rgb: 255, 45, 170;
-        --secondary: 256 29% 15%;
-        --secondary-foreground: 260 100% 97%;
-        --muted: 255 27% 12%;
-        --muted-foreground: 252 19% 64%;
-        --accent: 256 33% 19%;
-        --accent-foreground: 260 100% 97%;
-        --destructive: 354 100% 65%;
-        --destructive-foreground: 252 29% 3%;
-        --border: 255 24% 16%;
-        --input: 255 24% 16%;
-        --ring: 187 100% 57%;
-        --neon-pink: 324 100% 59%;
-        --neon-cyan: 187 100% 57%;
-        --neon-violet: 252 100% 68%;
-        --ahk-glow-primary: 0 0 24px rgba(255, 45, 170, 0.45);
-        --ahk-glow-secondary: 0 0 24px rgba(34, 230, 255, 0.4);
-        --ahk-glow-drop: 0 0 10px rgba(255, 45, 170, 0.6);
-        --ahk-glow-text: 0 0 24px rgba(255, 45, 170, 0.45);
-        --chart-1: 324 100% 59%;
-        --chart-2: 187 100% 57%;
-        --chart-3: 252 100% 68%;
-        --chart-4: 43 100% 62%;
-        --chart-5: 160 70% 50%;
+        --paper-tomato: 11 85% 62%;
+        --paper-blue: 208 60% 62%;
+        --paper-mustard: 44 89% 61%;
+        --paper-green: 108 40% 58%;
+        --paper-cream: 42 59% 91%;
+        --paper-ink: 223 26% 16%;
+        --paper-shadow-rgb: 0, 0, 0;
+        --background: 223 26% 16%;
+        --foreground: 42 59% 91%;
+        --card: 222 24% 22%;
+        --card-foreground: 42 59% 91%;
+        --popover: 222 24% 22%;
+        --popover-foreground: 42 59% 91%;
+        --primary: 11 85% 62%;
+        --primary-foreground: 223 26% 12%;
+        --primary-rgb: 240, 105, 74;
+        --secondary: 222 24% 27%;
+        --secondary-foreground: 42 59% 91%;
+        --muted: 222 24% 25%;
+        --muted-foreground: 41 14% 66%;
+        --accent: 222 24% 30%;
+        --accent-foreground: 42 59% 91%;
+        --destructive: 0 80% 66%;
+        --destructive-foreground: 223 26% 12%;
+        --border: 222 23% 33%;
+        --input: 222 23% 33%;
+        --ring: 44 89% 61%;
+        --neon-pink: 11 85% 62%;
+        --neon-cyan: 208 60% 62%;
+        --neon-violet: 108 40% 58%;
+        --ahk-glow-primary: 3px 4px 0 rgba(0, 0, 0, 0.4);
+        --ahk-glow-secondary: 3px 4px 0 rgba(0, 0, 0, 0.35);
+        --ahk-glow-drop: 2px 3px 0 rgba(0, 0, 0, 0.45);
+        --ahk-glow-text: 2px 2px 0 rgba(0, 0, 0, 0.35);
+        --chart-1: 11 85% 62%;
+        --chart-2: 208 60% 62%;
+        --chart-3: 44 89% 61%;
+        --chart-4: 108 40% 58%;
+        --chart-5: 42 59% 80%;
+        --paper-fibre: repeating-linear-gradient(
+            12deg,
+            rgba(255, 255, 255, 0.025) 0 2px,
+            transparent 2px 7px
+        );
     }
 }
 
@@ -357,6 +384,7 @@ body {
     }
     body {
         @apply bg-background text-foreground min-h-dvh-screen;
+        background-image: var(--paper-fibre);
         overscroll-behavior: none;
     }
 }
@@ -485,13 +513,11 @@ body {
     inset: -35%;
     z-index: -1;
     border-radius: 9999px;
-    background: radial-gradient(
-        circle,
-        hsl(var(--neon-pink) / 0.45),
-        hsl(var(--neon-violet) / 0.18) 45%,
-        transparent 70%
-    );
-    animation: ahk-halo 4.5s ease-in-out infinite;
+    border-radius: 0;
+    inset: -12%;
+    background: hsl(var(--paper-mustard) / 0.55);
+    clip-path: polygon(8% 4%, 50% 0, 94% 8%, 100% 52%, 90% 96%, 48% 100%, 4% 90%, 0 46%);
+    transform: rotate(-8deg);
     pointer-events: none;
 }
 
@@ -515,20 +541,92 @@ body {
     will-change: transform;
 }
 .ahk-ambient::before {
-    top: -30vmax;
-    left: -25vmax;
-    background: radial-gradient(circle, hsl(var(--neon-pink)) 0%, transparent 62%);
+    top: -18vmax;
+    left: -14vmax;
+    width: 46vmax;
+    height: 46vmax;
+    border-radius: 0;
+    background: hsl(var(--paper-tomato));
+    clip-path: polygon(50% 0, 82% 9%, 100% 40%, 93% 78%, 60% 100%, 22% 92%, 0 60%, 8% 18%);
     animation: ahk-drift 22s ease-in-out infinite;
 }
 .ahk-ambient::after {
-    bottom: -32vmax;
-    right: -28vmax;
-    background: radial-gradient(circle, hsl(var(--neon-cyan)) 0%, transparent 62%);
+    bottom: -20vmax;
+    right: -16vmax;
+    width: 50vmax;
+    height: 50vmax;
+    border-radius: 0;
+    background: hsl(var(--paper-blue));
+    clip-path: polygon(10% 6%, 52% 0, 96% 12%, 100% 58%, 84% 96%, 40% 100%, 4% 82%, 0 36%);
     animation: ahk-drift 26s ease-in-out infinite reverse;
+}
+.ahk-ambient::before,
+.ahk-ambient::after {
+    opacity: 0.16;
 }
 :root:not(.dark) .ahk-ambient::before,
 :root:not(.dark) .ahk-ambient::after {
-    opacity: 0.12;
+    opacity: 0.14;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * Paper Cutout helpers
+ * .paper-wobble   hand-cut rounded corners (keeps focus rings, unlike clip-path)
+ * .paper-torn     torn construction-paper edge (decorative surfaces only)
+ * .paper-sheet    cream paper card with an offset "glued on" shadow
+ * .paper-tape     strip of masking tape across the top edge
+ * .paper-scribble crayon underline under display text
+ * ────────────────────────────────────────────────────────────────────────── */
+.paper-wobble {
+    border-radius: 18px 12px 20px 10px / 12px 20px 10px 18px;
+}
+.paper-torn {
+    clip-path: polygon(
+        0 3%,
+        12% 0,
+        30% 2.5%,
+        50% 0.5%,
+        70% 3%,
+        88% 0,
+        100% 2.5%,
+        99% 50%,
+        100% 97%,
+        84% 100%,
+        64% 97.5%,
+        44% 100%,
+        24% 97%,
+        8% 100%,
+        0 97.5%,
+        1% 50%
+    );
+}
+.paper-sheet {
+    background-color: hsl(var(--card));
+    background-image: var(--paper-fibre);
+    box-shadow: 3px 5px 0 rgba(var(--paper-shadow-rgb), 0.2);
+}
+.paper-tape {
+    position: relative;
+}
+.paper-tape::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -0.45rem;
+    width: 3.75rem;
+    height: 0.95rem;
+    margin-left: -1.875rem;
+    background: hsl(var(--paper-mustard) / 0.78);
+    transform: rotate(-4deg);
+    pointer-events: none;
+    z-index: 1;
+}
+.paper-scribble {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 40 2, 80 9, 120 5 S 190 3, 208 6' fill='none' stroke='%23E85D3F' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 0.4em;
+    padding-bottom: 0.25em;
 }
 
 /* Pressable cards/buttons: lift on hover, settle on press. */

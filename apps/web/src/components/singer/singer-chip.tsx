@@ -19,7 +19,7 @@ export function SingerChip({
     return (
         <span
             className={cn(
-                'inline-flex max-w-full items-center gap-1 rounded-full border font-medium',
+                'paper-wobble inline-flex max-w-full items-center gap-1 border-2 font-bold',
                 size === 'sm' && 'px-2 py-0.5 text-[11px]',
                 size === 'md' && 'px-2.5 py-1 text-xs',
                 size === 'lg' && 'px-4 py-1.5 text-lg',

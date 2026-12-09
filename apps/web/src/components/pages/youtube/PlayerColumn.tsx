@@ -542,7 +542,7 @@ function PlayerColumnInner({
                         isTvViewport ? 'bg-black' : 'bg-black/85',
                     )}
                 >
-                    <h3 className="mb-4 text-xl font-semibold">{t('nextUp')}</h3>
+                    <h3 className="mb-4 font-display text-3xl leading-none">{t('nextUp')}</h3>
                     <div className="flex w-full max-w-lg flex-col items-center gap-4 px-2">
                         <ControlsStageThumbnail
                             src={getVideoThumbnailUrl({ video: videoQueue[0], size: 'large' })}

@@ -31,26 +31,26 @@ function ChoiceCard({ icon, title, description, accent, onSelect, order }: Choic
             onClick={onSelect}
             style={stagger(order)}
             className={cn(
-                'ahk-enter ahk-press group flex w-full items-center gap-4 rounded-2xl border bg-card/80 p-5 text-left shadow-sm backdrop-blur-sm',
+                'ahk-enter ahk-press paper-sheet paper-wobble group flex w-full items-center gap-4 border-2 border-transparent p-5 text-left',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                 accent === 'primary'
-                    ? 'border-primary/40 hover:border-primary hover:shadow-[var(--ahk-glow-primary)]'
-                    : 'border-neon-cyan/40 hover:border-neon-cyan hover:shadow-[var(--ahk-glow-secondary)]',
+                    ? '[rotate:-0.6deg] hover:border-primary/60'
+                    : '[rotate:0.6deg] hover:border-neon-cyan/60',
             )}
         >
             <span
                 className={cn(
-                    'inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 group-active:scale-95',
-                    accent === 'primary'
-                        ? 'bg-primary/15 text-primary'
-                        : 'bg-neon-cyan/15 text-neon-cyan',
+                    'paper-torn inline-flex h-14 w-14 shrink-0 items-center justify-center text-white transition-transform duration-300 group-hover:scale-110 group-active:scale-95 dark:text-paper-ink',
+                    accent === 'primary' ? 'bg-paper-tomato' : 'bg-paper-blue',
                 )}
                 aria-hidden
             >
                 {icon}
             </span>
             <span className="min-w-0">
-                <span className="block text-lg font-semibold text-foreground">{title}</span>
+                <span className="block font-display text-2xl leading-none text-foreground">
+                    {title}
+                </span>
                 <span className="mt-1 block text-sm leading-snug text-muted-foreground">
                     {description}
                 </span>
@@ -91,7 +91,7 @@ export function DeviceIntro() {
                 <BrandLockup className="mb-8" animated />
 
                 <header className="ahk-enter mb-6 space-y-2 text-center" style={stagger(3)}>
-                    <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                    <h1 className="font-display text-4xl leading-none text-foreground sm:text-5xl">
                         {t('title')}
                     </h1>
                     <p className="text-sm leading-relaxed text-muted-foreground">{t('subtitle')}</p>

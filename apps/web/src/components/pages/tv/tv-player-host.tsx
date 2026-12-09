@@ -367,7 +367,7 @@ function TvPlayerHostInner({ onOpenSettingsAction }: TvPlayerHostProps) {
     );
 
     return (
-        <div className="tv-fill bg-black">
+        <div className="tv-fill bg-background bg-[image:var(--paper-fibre)]">
             <TvStageArea>
                 {playingNowId ? (
                     <PlayerEmbedSurfaceMemo

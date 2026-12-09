@@ -56,7 +56,7 @@ export function TvPlayerFixedQr({
             <button
                 type="button"
                 onClick={onOpenSettingsAction}
-                className="tv-player-fixed-qr__button group flex flex-col items-center outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#3ea6ff] focus-visible:ring-offset-2 focus-visible:ring-offset-black/40"
+                className="tv-player-fixed-qr__button group flex flex-col items-center outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#e85d3f] focus-visible:ring-offset-2 focus-visible:ring-offset-black/40"
                 aria-label={`${t('tvRoomCode')} ${roomId}. ${t('settings')}`}
             >
                 <div className="tv-player-fixed-qr__mark bg-white">

@@ -27,15 +27,18 @@ export function AhkMark({ className, style, title, animated = false }: AhkMarkPr
             aria-label={title}
             aria-hidden={title ? undefined : true}
         >
-            <defs>
-                <linearGradient id="ahk-neon" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#FF2DAA" />
-                    <stop offset="0.5" stopColor="#7C5CFF" />
-                    <stop offset="1" stopColor="#22E6FF" />
-                </linearGradient>
-            </defs>
-            <rect width="512" height="512" rx="112" fill="#07060B" />
-            <g fill="none" stroke="url(#ahk-neon)" strokeWidth="48" strokeLinejoin="round">
+            {/* Torn tomato construction paper with cream letters (Paper Cutout look). */}
+            <polygon
+                points="20,34 140,8 270,26 390,6 500,30 488,180 506,330 490,494 360,476 230,504 110,480 14,496 30,340 8,190"
+                fill="#E85D3F"
+            />
+            <g
+                fill="none"
+                stroke="#FFF8E8"
+                strokeWidth="48"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+            >
                 <path pathLength={1} d="M62 366 L118 150 L174 366 M86 292 L150 292" />
                 <path pathLength={1} d="M226 146 V366 M318 146 V366 M226 256 H318" />
                 <path pathLength={1} d="M372 146 V366 M450 150 L372 262 L450 366" />
@@ -80,17 +83,15 @@ export function BrandLockup({
             </span>
             <p
                 className={cn(
-                    'text-left font-semibold leading-[1.1] tracking-tight text-foreground',
-                    tv ? 'text-3xl' : 'text-lg',
+                    'text-left font-display leading-none text-foreground',
+                    tv ? 'text-4xl' : 'text-2xl',
                     animated && 'ahk-enter',
                 )}
                 style={animated ? ({ '--ahk-i': 2 } as CSSProperties) : undefined}
                 aria-hidden
             >
                 {words.join(' ')}
-                <span className="block bg-gradient-to-r from-neon-pink via-neon-violet to-neon-cyan bg-clip-text text-transparent">
-                    {lastWord}
-                </span>
+                <span className="paper-scribble block text-primary">{lastWord}</span>
             </p>
         </div>
     );

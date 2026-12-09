@@ -26,13 +26,13 @@ type VideoListActionBarProps = {
 
 const toneClasses = {
     default:
-        'border-border/60 bg-secondary/60 text-foreground hover:bg-secondary/90 active:bg-secondary',
+        'border-transparent bg-secondary text-foreground hover:bg-secondary/80 active:bg-secondary/70',
     outline:
-        'border-border/70 bg-background/80 text-foreground hover:bg-accent/50 active:bg-accent/70',
+        'border-foreground/60 bg-card text-foreground hover:bg-accent/60 active:bg-accent',
     success:
-        'border-emerald-500/55 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 active:bg-emerald-500/35 dark:text-emerald-300',
+        'border-transparent bg-paper-green text-paper-ink hover:brightness-105 active:brightness-95',
     priority:
-        'border-amber-500/55 bg-amber-500/15 text-amber-800 hover:bg-amber-500/25 active:bg-amber-500/35 dark:text-amber-200',
+        'border-transparent bg-paper-mustard text-paper-ink hover:brightness-105 active:brightness-95',
     destructive:
         'border-destructive/70 bg-destructive/25 text-destructive hover:bg-destructive/35 active:bg-destructive/40',
 } as const;
@@ -60,8 +60,8 @@ function ActionChip({
                 if (!confirmMode) onClick();
             }}
             className={cn(
-                'flex h-9 min-h-9 w-full min-w-0 items-center justify-center gap-1 rounded-lg border px-1.5',
-                'text-[11px] font-medium leading-none transition-colors sm:text-xs',
+                'paper-wobble flex h-9 min-h-9 w-full min-w-0 items-center justify-center gap-1 border-2 px-1.5',
+                'text-[11px] font-extrabold leading-none shadow-[var(--ahk-glow-drop)] transition-[filter,transform] active:translate-x-px active:translate-y-px active:shadow-none sm:text-xs',
                 'touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
                 toneClasses[tone],
                 className,

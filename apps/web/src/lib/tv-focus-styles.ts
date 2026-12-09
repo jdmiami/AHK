@@ -1,18 +1,16 @@
 import { cn } from '@/lib/utils';
 
 /** YouTube TV accent — primary focus color on dark overlays. */
-export const TV_ACCENT = '#3ea6ff';
+export const TV_ACCENT = '#e85d3f';
 
 /**
  * Double-ring focus — solid rings only (no soft glow; cheaper on TV GPU).
  * Fixed px (not rem) so rings stay visible when root rem densifies; keep ≥2px
  * outer/inner rings. Queue outline pad in tv-tokens must clear these widths.
  */
-export const TV_FOCUS_HALO =
-    'shadow-[0_0_0_3px_rgb(0_0_0/0.9),0_0_0_7px_#3ea6ff]';
+export const TV_FOCUS_HALO = 'shadow-[0_0_0_3px_rgb(0_0_0/0.9),0_0_0_7px_#e85d3f]';
 
-export const TV_FOCUS_HALO_SOFT =
-    'shadow-[0_0_0_2px_rgb(0_0_0/0.8),0_0_0_6px_#3ea6ff]';
+export const TV_FOCUS_HALO_SOFT = 'shadow-[0_0_0_2px_rgb(0_0_0/0.8),0_0_0_6px_#e85d3f]';
 
 /** Layout-stable border — always 4px; only color changes. */
 const TV_BORDER_STABLE = 'border-4 border-solid';
@@ -90,7 +88,7 @@ export function tvDefaultFocusLeaf(focused: boolean, className?: string): string
         TV_BORDER_STABLE,
         'transition-[background-color,border-color,box-shadow] duration-150',
         focused
-            ? cn('border-[#3ea6ff] bg-[#3ea6ff]/35', TV_FOCUS_HALO_SOFT)
+            ? cn('border-[#e85d3f] bg-[#e85d3f]/35', TV_FOCUS_HALO_SOFT)
             : 'border-transparent bg-white/5 hover:bg-white/12',
         className,
     );
@@ -108,7 +106,7 @@ export function tvSettingsRow(
         'transition-[background-color,border-color,box-shadow,color] duration-200',
         focused
             ? cn(
-                  'border-transparent bg-[#3ea6ff] text-white shadow-lg shadow-black/35',
+                  'border-transparent bg-[#e85d3f] text-white shadow-lg shadow-black/35',
                   options?.destructive && 'bg-red-600 text-white',
               )
             : options?.selected
@@ -178,21 +176,21 @@ export function tvLobbyButton(
             cn(
                 'h-14 text-lg',
                 focused
-                    ? cn('border-[#3ea6ff] bg-[#3ea6ff] text-white', TV_FOCUS_HALO_SOFT)
+                    ? cn('border-[#e85d3f] bg-[#e85d3f] text-white', TV_FOCUS_HALO_SOFT)
                     : 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
             ),
         variant === 'secondary' &&
             cn(
                 'h-12 text-base',
                 focused
-                    ? cn('border-[#3ea6ff] bg-[#3ea6ff]/40 text-white', TV_FOCUS_HALO_SOFT)
+                    ? cn('border-[#e85d3f] bg-[#e85d3f]/40 text-white', TV_FOCUS_HALO_SOFT)
                     : cn('border-transparent bg-zinc-700/70 text-white', 'hover:bg-zinc-600/80'),
             ),
         variant === 'ghost' &&
             cn(
                 'h-11 text-base',
                 focused
-                    ? cn('border-transparent bg-[#3ea6ff]/30 text-white', TV_FOCUS_HALO_SOFT)
+                    ? cn('border-transparent bg-[#e85d3f]/30 text-white', TV_FOCUS_HALO_SOFT)
                     : cn(
                           'border-transparent text-zinc-400',
                           'hover:bg-white/10 hover:text-zinc-200',

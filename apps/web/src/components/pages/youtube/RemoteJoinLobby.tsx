@@ -92,7 +92,7 @@ export function RemoteJoinLobby({ allowCreateRoom = false }: RemoteJoinLobbyProp
                     <div className="space-y-6 p-5 sm:p-6">
                         <header className="space-y-1.5 text-center">
                             <BrandLockup className="mb-4" animated />
-                            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[1.65rem]">
+                            <h1 className="font-display text-4xl leading-none text-foreground sm:text-[2.6rem]">
                                 {t('title')}
                             </h1>
                             <p className="text-sm leading-relaxed text-muted-foreground">

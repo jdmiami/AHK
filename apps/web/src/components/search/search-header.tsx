@@ -40,10 +40,10 @@ export function SearchFieldChrome({
     return (
         <div
             className={cn(
-                'flex min-h-11 min-w-0 flex-1 items-center gap-1 overflow-hidden rounded-full border border-border/50 pr-1',
+                'paper-wobble flex min-h-11 min-w-0 flex-1 items-center gap-1 overflow-hidden border-2 border-foreground/55 bg-card pr-1',
                 variant === 'overlay'
-                    ? 'bg-muted/40 pl-4 shadow-none focus-within:border-ring/60 focus-within:bg-muted/25 focus-within:ring-1 focus-within:ring-ring/40'
-                    : 'bg-muted/35',
+                    ? 'pl-4 shadow-none focus-within:border-ring focus-within:ring-1 focus-within:ring-ring/40'
+                    : '',
                 className,
             )}
         >

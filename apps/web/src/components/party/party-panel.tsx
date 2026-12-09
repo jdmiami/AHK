@@ -161,7 +161,7 @@ function PartyChat() {
     return (
         <section className="mt-3 flex min-h-0 flex-1 flex-col" aria-label={t('chatTitle')}>
             <div className="mx-page-gutter mb-1 flex items-center justify-between">
-                <h2 className="text-sm font-semibold">{t('chatTitle')}</h2>
+                <h2 className="font-display text-2xl leading-none">{t('chatTitle')}</h2>
                 {isController && chat.length > 0 ? (
                     <Button
                         type="button"

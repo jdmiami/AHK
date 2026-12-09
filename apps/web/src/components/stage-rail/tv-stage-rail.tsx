@@ -218,7 +218,7 @@ export function TvCheerRace() {
                     height={track.h}
                     rx={band * 0.12}
                     fill="none"
-                    stroke="#1d1b26"
+                    stroke="#c9b48f"
                     strokeWidth={band * 0.92}
                 />
                 {/* Centre line */}
@@ -229,8 +229,8 @@ export function TvCheerRace() {
                     height={track.h}
                     rx={band * 0.12}
                     fill="none"
-                    stroke="#ffffff"
-                    strokeOpacity={0.35}
+                    stroke="#2d2a26"
+                    strokeOpacity={0.45}
                     strokeWidth={Math.max(2, band * 0.05)}
                     strokeDasharray={`${band * 0.5} ${band * 0.45}`}
                 />
@@ -270,8 +270,8 @@ export function TvCheerRace() {
                                 height: emojiSize + 8,
                                 fontSize: emojiSize,
                                 lineHeight: 1,
-                                boxShadow: `0 0 0 3px ${racer.color}, 0 0 16px ${racer.color}`,
-                                background: '#0b0a12',
+                                boxShadow: `0 0 0 3px ${racer.color}, 3px 4px 0 3px rgba(0, 0, 0, 0.35)`,
+                                background: '#fff8e8',
                             }}
                         >
                             {racer.emoji}
@@ -358,12 +358,12 @@ export function TvStageRail() {
     return (
         <aside
             className={cn(
-                'ahk-stage-rail pointer-events-none absolute left-0 top-0 z-[45] flex flex-col overflow-hidden border-white/10 bg-[#0b0a12] text-white',
+                'ahk-stage-rail pointer-events-none absolute left-0 top-0 z-[45] flex flex-col overflow-hidden border-dashed border-foreground/30 bg-card bg-[image:var(--paper-fibre)] text-foreground',
                 layout.portrait
-                    ? 'ahk-stage-rail--bottom gap-3 border-t px-4 pt-4'
+                    ? 'ahk-stage-rail--bottom gap-3 border-t-2 px-4 pt-4'
                     : short
-                      ? 'gap-2 border-l px-3 py-3'
-                      : 'gap-4 border-l px-5 py-6',
+                      ? 'gap-2 border-l-2 px-3 py-3'
+                      : 'gap-4 border-l-2 px-5 py-6',
                 open ? 'ahk-stage-rail--open' : 'ahk-stage-rail--closed',
             )}
             style={{
@@ -385,7 +385,7 @@ export function TvStageRail() {
                         narrow ? 'flex-col items-start gap-1' : 'items-center gap-3',
                     )}
                 >
-                    <div className="shrink-0 rounded-xl bg-white p-1">
+                    <div className="paper-tape shrink-0 -rotate-2 bg-white p-1.5 shadow-[3px_4px_0_rgb(0_0_0_/_0.35)]">
                         <QRCode
                             value={generateShareableUrl({
                                 roomId,
@@ -402,13 +402,13 @@ export function TvStageRail() {
                         />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                        <p className="font-display text-lg leading-none text-muted-foreground">
                             {tPage('tvRoomCode')}
                         </p>
                         <p
                             className={cn(
-                                'font-mono font-bold tabular-nums tracking-widest',
-                                short ? 'text-xl' : 'text-3xl',
+                                'font-display tabular-nums leading-none tracking-wider text-paper-mustard',
+                                short ? 'text-3xl' : 'text-5xl',
                             )}
                         >
                             {roomId}
@@ -421,25 +421,30 @@ export function TvStageRail() {
                 <section
                     role="status"
                     aria-label={tParty('raceTitle')}
-                    className="ahk-enter rounded-2xl border border-amber-400/50 bg-amber-400/10 px-4 py-3"
+                    className="ahk-enter paper-torn bg-paper-mustard px-4 py-3 text-paper-ink"
                 >
-                    <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
+                    <p className="flex items-center gap-2 font-display text-xl leading-none">
                         <Flag className="h-4 w-4" aria-hidden />
                         {tParty('raceTitle')}
                     </p>
                     <p className="mt-1 text-[min(3.4vh,1.9rem)] font-bold leading-tight">
                         <span className="mr-2">{winner.emoji}</span>
-                        <span style={{ color: winner.color }}>{winner.name}</span>{' '}
+                        <span
+                            className="underline decoration-[0.15em] underline-offset-4"
+                            style={{ textDecorationColor: winner.color }}
+                        >
+                            {winner.name}
+                        </span>{' '}
                         {tParty('raceWins')}
                     </p>
                     {race.length > 1 ? (
-                        <ol className="mt-2 space-y-0.5 text-sm text-white/80">
+                        <ol className="mt-2 space-y-0.5 text-sm text-paper-ink/85">
                             {race.slice(0, 3).map((r, i) => (
                                 <li key={r.id} className="flex justify-between gap-2">
                                     <span className="truncate">
                                         {['🥇', '🥈', '🥉'][i]} {r.emoji} {r.name}
                                     </span>
-                                    <span className="tabular-nums text-white/50">
+                                    <span className="tabular-nums text-paper-ink/70">
                                         {Math.round(r.progress * 100)}%
                                     </span>
                                 </li>
@@ -451,7 +456,7 @@ export function TvStageRail() {
 
             {now?.singer ? (
                 <section className="space-y-1.5">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                    <p className="font-display text-2xl leading-none text-primary">
                         {t('singingNow')}
                     </p>
                     <SingerChip
@@ -461,7 +466,7 @@ export function TvStageRail() {
                     />
                     <p
                         className={cn(
-                            'text-sm text-white/80',
+                            'text-sm text-foreground/80',
                             short ? 'line-clamp-1' : 'line-clamp-2',
                         )}
                     >
@@ -477,11 +482,11 @@ export function TvStageRail() {
                     compact && 'hidden',
                 )}
             >
-                <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                <p className="font-display text-2xl leading-none text-paper-mustard">
                     {t('upNext')}
                 </p>
                 {next.length === 0 ? (
-                    <p className="text-base text-white/60">{t('nobodyNext')}</p>
+                    <p className="text-base text-muted-foreground">{t('nobodyNext')}</p>
                 ) : (
                     <ol className="space-y-2">
                         {next.map((entry) => (
@@ -490,7 +495,7 @@ export function TvStageRail() {
                                 className="min-w-0 space-y-1"
                             >
                                 <div className="flex min-w-0 items-center gap-2">
-                                    <span className="w-5 shrink-0 text-right text-base tabular-nums text-white/50">
+                                    <span className="w-5 shrink-0 text-right font-display text-xl tabular-nums text-muted-foreground">
                                         {entry.position}
                                     </span>
                                     <SingerChip
@@ -502,7 +507,7 @@ export function TvStageRail() {
                                         )}
                                     />
                                 </div>
-                                <p className="truncate pl-7 text-sm text-white/80">
+                                <p className="truncate pl-7 text-sm text-foreground/80">
                                     {entry.video.title}
                                 </p>
                             </li>
@@ -510,7 +515,7 @@ export function TvStageRail() {
                     </ol>
                 )}
                 {upcoming.length > next.length ? (
-                    <p className="pl-7 text-xs text-white/50">
+                    <p className="pl-7 text-xs text-muted-foreground">
                         {t('more', { count: upcoming.length - next.length })}
                     </p>
                 ) : null}
@@ -524,7 +529,7 @@ export function TvStageRail() {
                         <li
                             key={line.id}
                             className={cn(
-                                'ahk-enter rounded-2xl bg-white/[0.06] leading-snug',
+                                'ahk-enter paper-wobble bg-background/70 leading-snug shadow-[2px_3px_0_rgb(0_0_0_/_0.3)]',
                                 short ? 'px-2.5 py-1.5 text-sm' : 'px-3 py-2 text-base',
                             )}
                         >
@@ -534,7 +539,7 @@ export function TvStageRail() {
                             <span className="font-semibold" style={{ color: line.color }}>
                                 {line.name}
                             </span>
-                            <span className="text-white/60">: </span>
+                            <span className="text-muted-foreground">: </span>
                             <span className="break-words">{line.text}</span>
                         </li>
                     ))}
