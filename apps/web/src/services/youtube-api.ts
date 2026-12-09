@@ -1,4 +1,6 @@
 import type { PlaylistDetailsResponse, YouTubeVideo } from '@vkara/youtube';
+import { karaokeSearchQuery } from '@/lib/karaoke-query';
+
 import { apiPost } from './client/api-client';
 
 export async function fetchPlaylistDetails(
@@ -34,7 +36,7 @@ export async function searchYoutube({
     }>(
         '/search',
         {
-            query: `${isKaraoke ? 'karaoke ' : ''}${query}`,
+            query: karaokeSearchQuery(query, isKaraoke),
             ...(continuation ? { continuation } : {}),
         },
         signal,

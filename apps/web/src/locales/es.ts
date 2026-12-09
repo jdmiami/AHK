@@ -278,11 +278,13 @@ export default {
     'videoSearch.browseTitle': 'Encuentra una canción de karaoke',
     'videoSearch.browseHint':
         'Escribe el nombre de una canción o artista y toca buscar o presiona Enter.',
-    'videoSearch.karaokeModeShort': 'Karaoke',
-    'videoSearch.allModeShort': 'Todo',
-    'videoSearch.switchToKaraokeMode': 'Modo de búsqueda: Todo. Toca para cambiar a Karaoke',
-    'videoSearch.switchToAllMode': 'Modo de búsqueda: Karaoke. Toca para cambiar a Todo',
     'videoSearch.noResults': 'Sin resultados',
+    'videoSearch.youtubeOnlyCount': '{count} canciones solo se reproducen en YouTube',
+    'videoSearch.youtubeOnlyTitle': 'Solo en YouTube',
+    'videoSearch.youtubeOnlyDescription':
+        'Los dueños de estos videos no permiten reproducirlos en otros sitios, así que no pueden ir a la pantalla grande. Abre uno para cantar en YouTube.',
+    'videoSearch.youtubeOnlyOpen': 'Abrir',
+    'videoSearch.youtubeOnlyOpenLabel': 'Abrir {title} en YouTube',
     'videoSearch.noResultsHint': 'Prueba con otra palabra o una ortografía distinta.',
     'videoSearch.noResultsErrorHint': 'Revisa tu conexión y vuelve a buscar.',
     'videoSearch.noResultsCta': 'Probar otra búsqueda',

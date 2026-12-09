@@ -40,6 +40,8 @@ interface VideoListProps {
     onRefresh?: () => void | Promise<void>;
     /** Number the rows (1 = up next), for the shared queue. */
     showPositions?: boolean;
+    /** One short row above the list (kept small: the virtualizer doesn't offset for it). */
+    header?: ReactNode;
 }
 
 export const VideoList = memo(function VideoList({
@@ -53,6 +55,7 @@ export const VideoList = memo(function VideoList({
     loadError = null,
     onRefresh,
     showPositions = false,
+    header,
 }: VideoListProps) {
     const t = useScopedI18n('videoSearch');
     const viewsLabel = t('views');
@@ -169,6 +172,8 @@ export const VideoList = memo(function VideoList({
                         maxPullGap={PULL_REFRESH_MAX}
                     />
                 ) : null}
+
+                {header ? <div className="pb-2">{header}</div> : null}
 
                 {videos.length === 0 ? (
                     (emptyState ?? (
