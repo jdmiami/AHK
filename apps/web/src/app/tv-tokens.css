@@ -8,7 +8,7 @@
  * - No root transform/zoom; no width-only rem freeze for transport/queue.
  */
 [data-tv-route] {
-    --tv-accent: #3ea6ff;
+    --tv-accent: #e85d3f;
     --tv-surface-idle: rgb(255 255 255 / 0.25);
     --tv-surface-hover: rgb(255 255 255 / 0.4);
     --tv-surface-focus: rgb(255 255 255 / 1);
@@ -77,9 +77,7 @@
     --tv-fixed-qr-size-expanded: calc(
         var(--tv-fixed-qr-base-width) * var(--tv-fixed-qr-scale-expanded)
     );
-    --tv-fixed-qr-reserve: calc(
-        var(--tv-fixed-qr-size-expanded) + var(--tv-fixed-qr-clearance)
-    );
+    --tv-fixed-qr-reserve: calc(var(--tv-fixed-qr-size-expanded) + var(--tv-fixed-qr-clearance));
     /* Expanded shelf — fluid; short-height MQ further caps (see below). */
     --tv-queue-expanded-height: 20rem;
     --tv-queue-expanded-height: clamp(16rem, 40vh, 28rem);
@@ -415,7 +413,9 @@
     align-items: center;
     justify-content: center;
     border-radius: 0.75rem;
-    transition: background-color 200ms ease, color 200ms ease;
+    transition:
+        background-color 200ms ease,
+        color 200ms ease;
 }
 
 [data-tv-route] .tv-settings-scroll::-webkit-scrollbar {
@@ -464,8 +464,9 @@
 
 [data-tv-route] .tv-settings-panel-title {
     font-size: 2.75rem;
-    font-size: clamp(2rem, 4vh, 2.75rem);
-    font-weight: 700;
+    font-size: clamp(2.5rem, 5vh, 3.5rem);
+    font-family: var(--font-paper-display), var(--font-paper-body), cursive;
+    font-weight: 400;
     letter-spacing: -0.02em;
     color: rgb(255 255 255);
     text-shadow: 0 1px 12px rgb(0 0 0 / 0.45);
@@ -505,7 +506,7 @@
 }
 
 [data-tv-route] .tv-settings-row[data-focused='true'] {
-    background-color: #3ea6ff;
+    background-color: #e85d3f;
     color: rgb(255 255 255);
     box-shadow: 0 10px 28px rgb(0 0 0 / 0.35);
 }
@@ -563,16 +564,12 @@
 
 [data-tv-route] .tv-queue-shelf--peek .tv-queue-shelf__clip {
     /* thumb + panel pads (≤1.25+0.75) + card p-3 (1.5) + border-4×2 + track pad + 2px slack */
-    max-height: calc(
-        var(--tv-queue-peek-thumb) + 3.5rem + 10px + (2 * var(--tv-queue-focus-pad))
-    );
+    max-height: calc(var(--tv-queue-peek-thumb) + 3.5rem + 10px + (2 * var(--tv-queue-focus-pad)));
 }
 
 [data-tv-route] .tv-queue-shelf--expanded .tv-queue-shelf__clip {
     /* Content budget + track focus-pad (both axes) + 2px DPR slack */
-    max-height: calc(
-        var(--tv-queue-expanded-height) + (2 * var(--tv-queue-focus-pad)) + 2px
-    );
+    max-height: calc(var(--tv-queue-expanded-height) + (2 * var(--tv-queue-focus-pad)) + 2px);
 }
 
 [data-tv-route] .tv-queue-panel {
@@ -670,8 +667,10 @@
     bottom: 0;
     left: 0;
     background:
-        radial-gradient(ellipse 80% 60% at 50% 0%, rgb(62 166 255 / 0.08), transparent 70%),
-        rgb(12 12 14);
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgb(124 92 255 / 0.16), transparent 70%),
+        radial-gradient(ellipse 60% 50% at 10% 100%, rgb(255 45 170 / 0.12), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 95% 90%, rgb(34 230 255 / 0.1), transparent 70%),
+        rgb(7 6 11);
 }
 
 [data-tv-route] .tv-lobby-shell {
@@ -767,7 +766,7 @@
 
 [data-tv-route] .tv-lobby-create-hero[data-focused='true'] {
     border-color: transparent;
-    background-color: #3ea6ff;
+    background-color: #e85d3f;
     color: rgb(255 255 255);
     box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
 }
@@ -880,7 +879,7 @@
 [data-tv-route] .tv-lobby-code-digit--focused,
 [data-tv-route] .tv-lobby-code-digit[data-focused='true'] {
     border-color: transparent;
-    background-color: #3ea6ff;
+    background-color: #e85d3f;
     box-shadow: 0 10px 28px rgb(0 0 0 / 0.35);
 }
 
@@ -977,11 +976,12 @@
     right: 0;
     bottom: 0;
     left: 0;
-    background: linear-gradient(
-        135deg,
-        rgb(0 0 0 / 0.96) 0%,
-        rgb(12 12 14 / 0.94) 45%,
-        rgb(0 0 0 / 0.97) 100%
+    /* Navy construction paper (Paper Cutout look). */
+    background-color: rgb(30 36 51 / 0.97);
+    background-image: repeating-linear-gradient(
+        12deg,
+        rgba(255, 255, 255, 0.025) 0 2px,
+        transparent 2px 7px
     );
 }
 
@@ -1009,7 +1009,8 @@
     align-items: center;
 }
 
-@media (min-width: 768px) {
+/* Side by side on wide screens, and on a phone turned sideways (scaled into the video box). */
+@media (min-width: 768px), (orientation: landscape) and (min-width: 560px) and (max-height: 500px) {
     [data-tv-route] .tv-next-up-overlay__layout {
         grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
         gap: 3.5rem;
@@ -1036,19 +1037,20 @@
     position: relative;
     overflow: hidden;
     aspect-ratio: 16 / 9;
-    border-radius: 1.25rem;
+    border: 0.5rem solid #fff8e8;
     background: rgb(24 24 27);
-    box-shadow: 0 24px 64px rgb(0 0 0 / 0.55);
+    box-shadow: 8px 10px 0 rgb(0 0 0 / 0.4);
+    transform: rotate(-1.5deg);
 }
 
 [data-tv-route] .tv-next-up-overlay__eyebrow {
     margin: 0 0 0.5rem;
     font-size: 2rem;
-    font-size: clamp(1.5rem, 2.8vh, 2rem);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--tv-accent);
+    font-size: clamp(2.25rem, 4.4vh, 3rem);
+    font-family: var(--font-paper-display), var(--font-paper-body), cursive;
+    font-weight: 400;
+    line-height: 1;
+    color: #f4c542;
 }
 
 [data-tv-route] .tv-next-up-overlay__title {
@@ -1057,7 +1059,7 @@
     font-size: clamp(2rem, 4.8vh, 3.25rem);
     font-weight: 700;
     line-height: 1.22;
-    color: rgb(255 255 255);
+    color: #f6eedc;
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
@@ -1077,11 +1079,7 @@
     padding: clamp(1rem, 2.5vh, 1.5rem) clamp(1.25rem, 2.5vw, 1.75rem);
     border: 1px solid rgb(255 255 255 / 0.1);
     border-radius: 1.5rem;
-    background: linear-gradient(
-        135deg,
-        rgb(255 255 255 / 0.09) 0%,
-        rgb(255 255 255 / 0.04) 100%
-    );
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0.04) 100%);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 
@@ -1281,7 +1279,7 @@
     [data-tv-route] .tv-next-up-overlay__eyebrow {
         margin-bottom: 0.35rem;
         font-size: 1.25rem;
-        font-size: clamp(1.125rem, 2.2vh, 1.5rem);
+        font-size: clamp(1.5rem, 3vh, 2rem);
     }
 
     [data-tv-route] .tv-next-up-overlay__title {
@@ -1500,4 +1498,11 @@
         height: 0;
         padding-bottom: 56.25%;
     }
+}
+
+/* AHK neon: lobby title glow (plain text-shadow, safe for the Chrome 76 downlevel). */
+[data-tv-route] .tv-lobby-title {
+    font-family: var(--font-paper-display), var(--font-paper-body), cursive;
+    font-weight: 400;
+    text-shadow: var(--ahk-glow-text);
 }

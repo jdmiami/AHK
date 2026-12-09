@@ -23,7 +23,6 @@ export type SearchPageOverlayProps = {
     open: boolean;
     initialQuery?: string;
     committedQuery: string;
-    isKaraoke: boolean;
     suggestions: readonly string[];
     isSearching: boolean;
     isLoadingSuggestions: boolean;
@@ -32,7 +31,6 @@ export type SearchPageOverlayProps = {
     onDebouncedQueryAction: (query: string) => void;
     onClearSuggestionsAction: () => void;
     onRemoveLocalSuggestionAction?: (query: string) => void;
-    onKaraokeChangeAction: (isKaraoke: boolean, queryOverride?: string) => void;
     onSearchAction: (query: string) => void;
     voiceSession: ReturnType<typeof useVoiceSearchSession>;
 };
@@ -183,7 +181,6 @@ type SearchPageOverlayContentProps = Omit<SearchPageOverlayProps, 'open'>;
 function SearchPageOverlayContent({
     initialQuery,
     committedQuery,
-    isKaraoke,
     suggestions,
     isSearching,
     isLoadingSuggestions,
@@ -191,7 +188,6 @@ function SearchPageOverlayContent({
     onCloseAction,
     onDebouncedQueryAction: onDebouncedQuery,
     onRemoveLocalSuggestionAction: onRemoveLocalSuggestion,
-    onKaraokeChangeAction: onKaraokeChange,
     onSearchAction: onSearch,
     voiceSession,
 }: SearchPageOverlayContentProps) {
@@ -222,18 +218,6 @@ function SearchPageOverlayContent({
             onSearch(trimmed);
         },
         [debouncedNotify, onSearch],
-    );
-
-    const handleKaraokeChange = useCallback(
-        (value: boolean) => {
-            const activeQuery = draft.trim() || committedQuery.trim();
-            onKaraokeChange(value, activeQuery || undefined);
-            if (draft.trim()) {
-                debouncedNotify.cancel();
-                onCloseAction();
-            }
-        },
-        [committedQuery, draft, debouncedNotify, onCloseAction, onKaraokeChange],
     );
 
     const handleChange = useCallback(
@@ -345,8 +329,6 @@ function SearchPageOverlayContent({
                     />
                     {draft ? <SearchFieldClearButton onClickAction={handleClear} /> : null}
                     <SearchFieldModeActions
-                        isKaraoke={isKaraoke}
-                        onKaraokeChangeAction={handleKaraokeChange}
                         isVoiceSupported={voiceSession.isVoiceSupported}
                         onOpenVoiceAction={voiceSession.startVoiceSession}
                         voiceDisabled={isSearching}

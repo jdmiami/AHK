@@ -2,6 +2,7 @@ import type { YouTubeVideo } from '@vkara/youtube';
 
 import { env } from '@/env';
 import { getOrCreateDeviceId } from '@/lib/device-id';
+import { karaokeSearchQuery } from '@/lib/karaoke-query';
 import { resolveApiBaseUrl } from './client/api-client';
 
 type TikTokSearchResponse = {
@@ -18,9 +19,7 @@ async function postTikTokSearch(
 ): Promise<TikTokSearchResponse> {
     const baseUrl = resolveApiBaseUrl(env.NEXT_PUBLIC_TIKTOK_API_URL);
     const path = '/tiktok/search';
-    const url = baseUrl.startsWith('/')
-        ? `${baseUrl}${path}`
-        : new URL(path, baseUrl).toString();
+    const url = baseUrl.startsWith('/') ? `${baseUrl}${path}` : new URL(path, baseUrl).toString();
 
     const response = await fetch(url, {
         method: 'POST',
@@ -60,7 +59,7 @@ export async function searchTikTok({
     searchId?: string | null;
     signal?: AbortSignal;
 }) {
-    const searchQuery = `${isKaraoke ? 'karaoke ' : ''}${query}`.trim();
+    const searchQuery = karaokeSearchQuery(query, isKaraoke);
     const cursor = continuation ? Number(continuation) : undefined;
     const deviceId = getOrCreateDeviceId();
     if (!deviceId) {

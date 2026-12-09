@@ -69,7 +69,9 @@ export function TvQueuePanel({
         >
             {!embedded ? (
                 <div className="mb-3 flex items-baseline justify-between gap-4">
-                    <h2 className="text-lg font-semibold text-white">{t('queue')}</h2>
+                    <h2 className="font-display text-3xl leading-none text-paper-mustard">
+                        {t('queue')}
+                    </h2>
                     {allItems.length > 0 ? (
                         <p className="text-sm text-zinc-400">
                             {t('queueCount', { count: allItems.length })}

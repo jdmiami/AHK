@@ -97,13 +97,12 @@ export function useApplyUrlCommands(): void {
         if (!snapshot || !consumeSessionIntent(snapshot)) {
             return;
         }
-        const { provider, karaoke, q, tab, layoutMode } = document;
+        // `karaoke` is still accepted in links but ignored: search is always karaoke now.
+        const { provider, q, tab, layoutMode } = document;
         if (provider === 'youtube' || provider === 'tiktok') {
             useAppSettingsStore.getState().setVideoProvider(provider);
         }
-        if (karaoke === '0' || karaoke === '1') {
-            useSearchStore.getState().setIsKaraoke(karaoke === '1', q);
-        } else if (q) {
+        if (q) {
             void useSearchStore.getState().performSearch(q);
         }
         if (tab) {

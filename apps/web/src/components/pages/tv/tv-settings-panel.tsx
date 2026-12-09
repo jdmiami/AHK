@@ -12,11 +12,13 @@ import {
     LogOut,
     QrCode,
     X,
+    Swords,
 } from 'lucide-react';
 
 import { useChangeLocale } from '@/hooks/use-change-locale';
 import { useWebSocket } from '@/providers/websocket-provider';
 import { useYouTubeStore } from '@/store/youtubeStore';
+import { isCheerGameChoice, useCheerGameStore } from '@/store/cheerGameStore';
 import { useI18n, useScopedI18n, useCurrentLocale } from '@/locales/client';
 import { toastSessionNotReady } from '@/lib/session-toast';
 import { TV_FOCUS_KEYS } from '@/lib/tv-spatial-nav';
@@ -296,6 +298,8 @@ export function TvSettingsPanel({ onCloseAction }: TvSettingsPanelProps) {
     const tAppearance = useScopedI18n('appearance');
     const tRoom = useScopedI18n('roomSettings');
     const tTv = useScopedI18n('tvPage');
+    const cheerGame = useCheerGameStore((s) => s.choice);
+    const setCheerGame = useCheerGameStore((s) => s.setChoice);
 
     const locale = useCurrentLocale();
     const changeLocale = useChangeLocale({ preserveSearchParams: true });
@@ -419,6 +423,22 @@ export function TvSettingsPanel({ onCloseAction }: TvSettingsPanelProps) {
                         onChangeAction={(next) => handleShowQrChange(next === 'show')}
                     />
 
+                    <SettingsDropdown
+                        {...scrollProps}
+                        focusKey={TV_FOCUS_KEYS.settingsCheerGame}
+                        sectionLabel={tRoom('cheerGame')}
+                        icon={<Swords className="h-6 w-6" strokeWidth={2.5} aria-hidden />}
+                        value={cheerGame}
+                        options={[
+                            { value: 'turns', label: tRoom('cheerGameTurns') },
+                            { value: 'race', label: tRoom('cheerGameRace') },
+                            { value: 'fight', label: tRoom('cheerGameFight') },
+                        ]}
+                        onChangeAction={(next) => {
+                            if (isCheerGameChoice(next)) setCheerGame(next);
+                        }}
+                    />
+
                     {roomLocked || isHost ? (
                         <SettingsRow
                             {...scrollProps}
@@ -447,8 +467,8 @@ export function TvSettingsPanel({ onCloseAction }: TvSettingsPanelProps) {
                         icon={<Languages className="h-6 w-6" strokeWidth={2.5} aria-hidden />}
                         value={locale}
                         options={[
-                            { value: 'vi', label: tAppearance('languageVietnamese') },
                             { value: 'en', label: tAppearance('languageEnglish') },
+                            { value: 'es', label: tAppearance('languageSpanish') },
                         ]}
                         onChangeAction={changeLocale}
                     />
