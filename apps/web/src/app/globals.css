@@ -209,10 +209,14 @@ html[data-vkara-remote-chrome='full'] {
         /* vh first: old TV browsers (no dvh support) keep the fallback. */
         min-height: 100vh;
         min-height: 100dvh;
+        /* Measured on-screen height (VisibleHeightSync): iPad Safari full screen can make
+           100dvh taller than what is visible, which cut off the bottom of the video. */
+        min-height: var(--ahk-app-h, 100dvh);
     }
     .h-dvh-screen {
         height: 100vh;
         height: 100dvh;
+        height: var(--ahk-app-h, 100dvh);
     }
 
     /** Search overlay — keep caret clipped inside the field (iOS fixed modal bug) */

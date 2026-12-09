@@ -69,14 +69,16 @@ export function stageLayout(
     if (isPortraitStage(width, height)) {
         return portraitLayout(width, height, railOpen, band, options);
     }
+    // Safe-area edges (an iPad's home bar, a rounded corner) stay clear of the video.
+    const { top = 0, right = 0, bottom = 0, left = 0 } = options.insets ?? {};
     const railW = width * STAGE_RAIL_FRACTION;
-    const areaW = railOpen ? width - railW : width;
+    const areaW = (railOpen ? width - railW : width - right) - left;
     const innerW = Math.max(1, areaW - band * 2);
-    const innerH = Math.max(1, height - band * 2);
+    const innerH = Math.max(1, height - top - bottom - band * 2);
     const scale = Math.min(innerW / width, innerH / height, 1);
     const w = width * scale;
     const h = height * scale;
-    const video = { x: band + (innerW - w) / 2, y: band + (innerH - h) / 2, w, h };
+    const video = { x: left + band + (innerW - w) / 2, y: top + band + (innerH - h) / 2, w, h };
     return {
         portrait: false,
         video,

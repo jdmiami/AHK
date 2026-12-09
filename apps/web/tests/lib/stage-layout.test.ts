@@ -23,6 +23,24 @@ describe('stageLayout — landscape (TV, laptop)', () => {
         expect(l.video.w / l.video.h).toBeCloseTo(16 / 9);
     });
 
+    it('keeps the video clear of an iPad home bar (safe-area bottom)', () => {
+        const W = 1194;
+        const H = 834;
+        const l = stageLayout(W, H, false, false, { insets: { bottom: 20 } });
+        expect(l.scale).toBeLessThan(1);
+        expect(l.video.y + l.video.h).toBeLessThanOrEqual(H - 20 + 0.5);
+        expect(inside(l.video, W, H)).toBe(true);
+        expect(l.video.w / l.video.h).toBeCloseTo(W / H);
+    });
+
+    it('ignores zero insets on a TV', () => {
+        const l = stageLayout(1920, 1080, false, false, {
+            insets: { top: 0, right: 0, bottom: 0, left: 0 },
+        });
+        expect(l.video).toEqual({ x: 0, y: 0, w: 1920, h: 1080 });
+        expect(l.scale).toBe(1);
+    });
+
     it('leaves a track band around the video during a race', () => {
         const l = stageLayout(1920, 1080, false, true);
         expect(l.band).toBeGreaterThan(0);

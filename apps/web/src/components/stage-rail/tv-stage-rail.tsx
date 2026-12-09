@@ -54,7 +54,8 @@ export function TvStageArea({ children }: { children: React.ReactNode }) {
     const { layout, open, raceOn, hasVideo, height } = useStageLayout();
     const { video, scale, portrait } = layout;
     // Portrait with a song: the video always sits in its 16:9 box on top (panel underneath).
-    const moved = open || raceOn || (portrait && hasVideo);
+    // A screen with safe-area edges (iPad home bar) also gets the box, so nothing sits under them.
+    const moved = open || raceOn || (portrait && hasVideo) || scale < 1;
     // That 16:9 box has a different shape from the screen, so it is sized directly; everything
     // else (landscape, the portrait idle screen) keeps its shape and uses the scale transform.
     const sized = portrait && hasVideo;

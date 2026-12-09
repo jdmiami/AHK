@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next';
 import '@/app/tv-root-scale.css';
 import '@/app/tv-tokens.css';
 import { TvRootScale } from '@/components/pages/tv/tv-root-scale';
+import { VisibleHeightSync } from '@/components/visible-height-sync';
 
 export const metadata: Metadata = {
     title: 'AHK TV',
@@ -27,6 +28,7 @@ export default function TvLayout({ children }: { children: ReactNode }) {
                 }}
             />
             <TvRootScale />
+            <VisibleHeightSync />
             {children}
         </div>
     );
