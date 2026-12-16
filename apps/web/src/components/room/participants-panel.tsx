@@ -198,13 +198,7 @@ export function ParticipantsPanel({
 
     if (list.length === 0) {
         return (
-            <p
-                className={cn(
-                    'text-sm text-muted-foreground',
-                    isTv && 'text-zinc-400',
-                    className,
-                )}
-            >
+            <p className={cn('text-sm text-muted-foreground', isTv && 'text-zinc-400', className)}>
                 {tRoom('participantsEmpty')}
             </p>
         );
@@ -274,7 +268,7 @@ export function ParticipantsPanel({
                                             'inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium',
                                             isHost
                                                 ? isTv
-                                                    ? 'bg-[#3ea6ff]/20 text-[#3ea6ff]'
+                                                    ? 'bg-[#e85d3f]/20 text-[#e85d3f]'
                                                     : 'bg-primary/10 text-primary'
                                                 : isTv
                                                   ? 'bg-white/10 text-zinc-300'

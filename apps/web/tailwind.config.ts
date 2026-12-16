@@ -10,6 +10,11 @@ export default {
     ],
     theme: {
         extend: {
+            fontFamily: {
+                sans: ['var(--font-paper-body)', 'ui-rounded', 'Arial', 'Helvetica', 'sans-serif'],
+                display: ['var(--font-paper-display)', 'var(--font-paper-body)', 'cursive'],
+                mono: ['var(--font-geist-mono)', 'ui-monospace', 'monospace'],
+            },
             colors: {
                 background: 'hsl(var(--background))',
                 foreground: 'hsl(var(--foreground))',
@@ -40,6 +45,19 @@ export default {
                 destructive: {
                     DEFAULT: 'hsl(var(--destructive))',
                     foreground: 'hsl(var(--destructive-foreground))',
+                },
+                neon: {
+                    pink: 'hsl(var(--neon-pink))',
+                    cyan: 'hsl(var(--neon-cyan))',
+                    violet: 'hsl(var(--neon-violet))',
+                },
+                paper: {
+                    tomato: 'hsl(var(--paper-tomato))',
+                    blue: 'hsl(var(--paper-blue))',
+                    mustard: 'hsl(var(--paper-mustard))',
+                    green: 'hsl(var(--paper-green))',
+                    cream: 'hsl(var(--paper-cream))',
+                    ink: 'hsl(var(--paper-ink))',
                 },
                 border: 'hsl(var(--border))',
                 input: 'hsl(var(--input))',
@@ -74,9 +92,13 @@ export default {
         ({ addVariant }) => {
             /** iPhone SE, landscape phones, Safari with visible browser chrome */
             addVariant('short-viewport', '@media (max-height: 680px)');
-            /** Wide+short living-room layout reflow only (not density scale).
+            /** Wide+short layout reflow only (not density scale): a living-room TV, or a phone
+                on its side used as the big screen.
                 Density uses root rem + tv-tokens height budget / dual-gate crush. */
-            addVariant('tv-wide-short', '@media (min-width: 960px) and (max-height: 720px)');
+            addVariant(
+                'tv-wide-short',
+                '@media (min-width: 960px) and (max-height: 720px), (min-width: 560px) and (max-height: 500px) and (orientation: landscape)',
+            );
         },
     ],
 } satisfies Config;

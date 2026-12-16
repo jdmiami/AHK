@@ -1,5 +1,10 @@
 'use client';
 
+import { TvSingerBadge } from '@/components/singer/tv-singer-badge';
+import { TvPartyOverlay } from '@/components/party/tv-party-overlay';
+import { KeyEngineLauncher } from '@/components/player/key-engine-launcher';
+import { TvPlaybackUnlock } from '@/components/player/tv-playback-unlock';
+import { useApplySongTempo } from '@/hooks/use-apply-song-tempo';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 
 import { Settings } from 'lucide-react';
@@ -107,6 +112,7 @@ function PlayerColumnInner({
         })),
     );
     const t = useScopedI18n('youtubePage');
+    useApplySongTempo();
     const locale = useCurrentLocale();
     const { shouldShowTimer, setShouldShowTimer, cancelCountdown, resetCountdown } =
         useCountdownStore(
@@ -478,6 +484,11 @@ function PlayerColumnInner({
                 </div>
             )}
 
+            <KeyEngineLauncher />
+            <TvPlaybackUnlock />
+            <TvSingerBadge />
+            <TvPartyOverlay />
+
             {isTvIdle && roomId && (
                 <TvPlayerQrZone
                     roomId={roomId}
@@ -531,7 +542,7 @@ function PlayerColumnInner({
                         isTvViewport ? 'bg-black' : 'bg-black/85',
                     )}
                 >
-                    <h3 className="mb-4 text-xl font-semibold">{t('nextUp')}</h3>
+                    <h3 className="mb-4 font-display text-3xl leading-none">{t('nextUp')}</h3>
                     <div className="flex w-full max-w-lg flex-col items-center gap-4 px-2">
                         <ControlsStageThumbnail
                             src={getVideoThumbnailUrl({ video: videoQueue[0], size: 'large' })}

@@ -113,7 +113,7 @@ export function TvRoomLobby({
             }
         >
             <div className="space-y-2 text-center">
-                <h2 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-3xl">
+                <h2 className="font-display text-4xl leading-none text-foreground sm:text-5xl">
                     {t('title')}
                 </h2>
                 <p className="text-sm text-zinc-400 sm:text-base">{t('subtitle')}</p>

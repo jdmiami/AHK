@@ -28,7 +28,9 @@ export function PlayerControlsTabs() {
                         <SlidersVertical className="h-8 w-8 text-muted-foreground" aria-hidden />
                     </div>
                     <div className="max-w-xs space-y-2">
-                        <h2 className="text-lg font-semibold">{t('controlsEmptyTitle')}</h2>
+                        <h2 className="font-display text-3xl leading-none">
+                            {t('controlsEmptyTitle')}
+                        </h2>
                         <p className="text-sm text-muted-foreground">
                             {t('controlsEmptyDescription')}
                         </p>

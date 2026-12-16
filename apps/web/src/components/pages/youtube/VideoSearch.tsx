@@ -17,6 +17,7 @@ import { VideoList } from './VideoList';
 import { BrowseSuggestionsList } from './BrowseSuggestionsList';
 import { RemotePageGutter, RemoteScrollRoot } from './remote-chrome';
 import { VideoListEmptyState } from './video-list-empty-state';
+import { YoutubeOnlyResults } from './youtube-only-results';
 import { useVideoSearchListActions } from './use-video-search-list-actions';
 
 export function VideoSearch() {
@@ -29,17 +30,16 @@ export function VideoSearch() {
 
     const {
         searchQuery,
-        isKaraoke,
         isLoading,
         isLoadingMore,
         isLoadingSuggestions,
         searchResults,
+        youtubeOnlyResults,
         suggestions,
         nextToken,
         error,
         loadMoreFailed,
         searchOverlayRequestId,
-        setIsKaraoke,
         performSearch,
         loadMore,
         retryLoadMore,
@@ -49,17 +49,16 @@ export function VideoSearch() {
     } = useSearchStore(
         useShallow((state) => ({
             searchQuery: state.searchQuery,
-            isKaraoke: state.isKaraoke,
             isLoading: state.isLoading,
             isLoadingMore: state.isLoadingMore,
             isLoadingSuggestions: state.isLoadingSuggestions,
             searchResults: state.searchResults,
+            youtubeOnlyResults: state.youtubeOnlyResults,
             suggestions: state.suggestions,
             nextToken: state.nextToken,
             error: state.error,
             loadMoreFailed: state.loadMoreFailed,
             searchOverlayRequestId: state.searchOverlayRequestId,
-            setIsKaraoke: state.setIsKaraoke,
             performSearch: state.performSearch,
             loadMore: state.loadMore,
             retryLoadMore: state.retryLoadMore,
@@ -136,7 +135,11 @@ export function VideoSearch() {
         void loadMore();
     }, [loadMoreFailed, loadMore, retryLoadMore]);
 
-    const showNoResults = Boolean(searchQuery) && searchResults.length === 0 && !isLoading;
+    const showNoResults =
+        Boolean(searchQuery) &&
+        searchResults.length === 0 &&
+        youtubeOnlyResults.length === 0 &&
+        !isLoading;
 
     return (
         <div className="flex h-full min-h-0 flex-col">
@@ -154,7 +157,6 @@ export function VideoSearch() {
                 open={searchOverlayOpen}
                 initialQuery={overlayInitialQuery}
                 committedQuery={searchQuery}
-                isKaraoke={isKaraoke}
                 suggestions={suggestions}
                 isSearching={isLoading}
                 isLoadingSuggestions={isLoadingSuggestions}
@@ -163,7 +165,6 @@ export function VideoSearch() {
                 onDebouncedQueryAction={handleDebouncedQuery}
                 onClearSuggestionsAction={clearSuggestions}
                 onRemoveLocalSuggestionAction={handleRemoveLocalSuggestion}
-                onKaraokeChangeAction={setIsKaraoke}
                 onSearchAction={handleSearch}
                 voiceSession={voiceSession}
             />
@@ -172,21 +173,17 @@ export function VideoSearch() {
                 {showResults ? (
                     <ResultsSearchHeader
                         query={searchQuery}
-                        isKaraoke={isKaraoke}
                         isVoiceSupported={voiceSession.isVoiceSupported}
                         onBackAction={handleBackFromResults}
                         onOpenSearchAction={() => openSearchOverlay()}
                         onOpenVoiceAction={voiceSession.startVoiceSession}
                         onClearQueryAction={handleClearResultsQuery}
-                        onKaraokeChangeAction={setIsKaraoke}
                     />
                 ) : (
                     <BrowseSearchHeader
-                        isKaraoke={isKaraoke}
                         isVoiceSupported={voiceSession.isVoiceSupported}
                         onOpenSearchAction={() => openSearchOverlay()}
                         onOpenVoiceAction={voiceSession.startVoiceSession}
-                        onKaraokeChangeAction={setIsKaraoke}
                     />
                 )}
             </div>
@@ -205,6 +202,11 @@ export function VideoSearch() {
             ) : (
                 <VideoList
                     videos={searchResults}
+                    header={
+                        youtubeOnlyResults.length > 0 ? (
+                            <YoutubeOnlyResults videos={youtubeOnlyResults} />
+                        ) : undefined
+                    }
                     emptyState={
                         showNoResults ? (
                             <VideoListEmptyState

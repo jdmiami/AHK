@@ -21,7 +21,7 @@ export function SettingsSection({
         <section className="space-y-2">
             <div className="space-y-1 px-1">
                 <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <h2 className="font-display text-xl leading-none text-muted-foreground">
                         {title}
                     </h2>
                     {scope && scopeLabel ? <ScopeBadge scope={scope} label={scopeLabel} /> : null}

@@ -209,10 +209,14 @@ html[data-vkara-remote-chrome='full'] {
         /* vh first: old TV browsers (no dvh support) keep the fallback. */
         min-height: 100vh;
         min-height: 100dvh;
+        /* Measured on-screen height (VisibleHeightSync): iPad Safari full screen can make
+           100dvh taller than what is visible, which cut off the bottom of the video. */
+        min-height: var(--ahk-app-h, 100dvh);
     }
     .h-dvh-screen {
         height: 100vh;
         height: 100dvh;
+        height: var(--ahk-app-h, 100dvh);
     }
 
     /** Search overlay — keep caret clipped inside the field (iOS fixed modal bug) */
@@ -254,7 +258,7 @@ html[data-vkara-remote-chrome='full'] {
 }
 
 body {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: var(--font-paper-body), ui-rounded, Arial, Helvetica, sans-serif;
 
     /* Remove input number arrows */
     /* Chrome, Safari, Edge, Opera */
@@ -271,59 +275,107 @@ body {
     }
 }
 
+/*
+ * AHK "Paper Cutout" palette: a kids' craft-table TV show. Kraft paper surfaces, construction
+ * paper accents (tomato, blue, mustard, green), ink text. Light = kraft paper, dark = navy
+ * construction paper for dim rooms. Accent text pairs are checked for WCAG AA.
+ * The --neon-* and --ahk-glow-* names are kept so existing components pick up the new look;
+ * glows become offset paper shadows.
+ */
 @layer base {
     :root {
-        --background: 0 0% 100%;
-        --foreground: 222.2 84% 4.9%;
-        --card: 0 0% 100%;
-        --card-foreground: 222.2 84% 4.9%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 222.2 84% 4.9%;
-        --primary: 222.2 47.4% 11.2%;
-        --primary-foreground: 210 40% 98%;
-        --secondary: 210 40% 96.1%;
-        --secondary-foreground: 222.2 47.4% 11.2%;
-        --muted: 210 40% 96.1%;
-        --muted-foreground: 215.4 16.3% 46.9%;
-        --accent: 210 40% 96.1%;
-        --accent-foreground: 222.2 47.4% 11.2%;
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 210 40% 98%;
-        --border: 214.3 31.8% 91.4%;
-        --input: 214.3 31.8% 91.4%;
-        --ring: 222.2 84% 4.9%;
-        --chart-1: 12 76% 61%;
-        --chart-2: 173 58% 39%;
-        --chart-3: 197 37% 24%;
-        --chart-4: 43 74% 66%;
-        --chart-5: 27 87% 67%;
-        --radius: 0.5rem;
+        --paper-tomato: 10 65% 48%;
+        --paper-blue: 209 52% 39%;
+        --paper-mustard: 44 89% 61%;
+        --paper-green: 108 31% 45%;
+        --paper-cream: 42 100% 95%;
+        --paper-ink: 34 8% 16%;
+        --paper-shadow-rgb: 60, 40, 20;
+        --background: 39 46% 84%;
+        --foreground: 34 8% 16%;
+        --card: 42 100% 95%;
+        --card-foreground: 34 8% 16%;
+        --popover: 42 100% 95%;
+        --popover-foreground: 34 8% 16%;
+        --primary: 10 65% 48%;
+        --primary-foreground: 0 0% 100%;
+        --primary-rgb: 201, 69, 43;
+        --secondary: 39 44% 78%;
+        --secondary-foreground: 34 8% 16%;
+        --muted: 39 44% 80%;
+        --muted-foreground: 35 18% 33%;
+        --accent: 44 80% 82%;
+        --accent-foreground: 34 8% 16%;
+        --destructive: 0 62% 42%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 38 35% 67%;
+        --input: 38 35% 67%;
+        --ring: 209 52% 39%;
+        --neon-pink: 10 65% 48%;
+        --neon-cyan: 209 52% 39%;
+        --neon-violet: 108 31% 40%;
+        --ahk-glow-primary: 3px 4px 0 rgba(60, 40, 20, 0.28);
+        --ahk-glow-secondary: 3px 4px 0 rgba(60, 40, 20, 0.22);
+        --ahk-glow-drop: 2px 3px 0 rgba(60, 40, 20, 0.3);
+        --ahk-glow-text: 2px 2px 0 rgba(60, 40, 20, 0.18);
+        --chart-1: 10 65% 48%;
+        --chart-2: 209 52% 39%;
+        --chart-3: 44 89% 50%;
+        --chart-4: 108 31% 45%;
+        --chart-5: 34 8% 30%;
+        --radius: 0.6rem;
+        /* Paper fibre texture laid over flat surfaces. */
+        --paper-fibre: repeating-linear-gradient(
+            12deg,
+            rgba(120, 90, 50, 0.05) 0 2px,
+            transparent 2px 7px
+        );
     }
     .dark {
-        --background: 222.2 84% 4.9%;
-        --foreground: 210 40% 98%;
-        --card: 222.2 84% 4.9%;
-        --card-foreground: 210 40% 98%;
-        --popover: 222.2 84% 4.9%;
-        --popover-foreground: 210 40% 98%;
-        --primary: 210 40% 98%;
-        --primary-foreground: 222.2 47.4% 11.2%;
-        --secondary: 217.2 32.6% 17.5%;
-        --secondary-foreground: 210 40% 98%;
-        --muted: 217.2 32.6% 17.5%;
-        --muted-foreground: 215 20.2% 65.1%;
-        --accent: 217.2 32.6% 17.5%;
-        --accent-foreground: 210 40% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 210 40% 98%;
-        --border: 217.2 32.6% 17.5%;
-        --input: 217.2 32.6% 17.5%;
-        --ring: 212.7 26.8% 83.9%;
-        --chart-1: 220 70% 50%;
-        --chart-2: 160 60% 45%;
-        --chart-3: 30 80% 55%;
-        --chart-4: 280 65% 60%;
-        --chart-5: 340 75% 55%;
+        --paper-tomato: 11 85% 62%;
+        --paper-blue: 208 60% 62%;
+        --paper-mustard: 44 89% 61%;
+        --paper-green: 108 40% 58%;
+        --paper-cream: 42 59% 91%;
+        --paper-ink: 223 26% 16%;
+        --paper-shadow-rgb: 0, 0, 0;
+        --background: 223 26% 16%;
+        --foreground: 42 59% 91%;
+        --card: 222 24% 22%;
+        --card-foreground: 42 59% 91%;
+        --popover: 222 24% 22%;
+        --popover-foreground: 42 59% 91%;
+        --primary: 11 85% 62%;
+        --primary-foreground: 223 26% 12%;
+        --primary-rgb: 240, 105, 74;
+        --secondary: 222 24% 27%;
+        --secondary-foreground: 42 59% 91%;
+        --muted: 222 24% 25%;
+        --muted-foreground: 41 14% 66%;
+        --accent: 222 24% 30%;
+        --accent-foreground: 42 59% 91%;
+        --destructive: 0 80% 66%;
+        --destructive-foreground: 223 26% 12%;
+        --border: 222 23% 33%;
+        --input: 222 23% 33%;
+        --ring: 44 89% 61%;
+        --neon-pink: 11 85% 62%;
+        --neon-cyan: 208 60% 62%;
+        --neon-violet: 108 40% 58%;
+        --ahk-glow-primary: 3px 4px 0 rgba(0, 0, 0, 0.4);
+        --ahk-glow-secondary: 3px 4px 0 rgba(0, 0, 0, 0.35);
+        --ahk-glow-drop: 2px 3px 0 rgba(0, 0, 0, 0.45);
+        --ahk-glow-text: 2px 2px 0 rgba(0, 0, 0, 0.35);
+        --chart-1: 11 85% 62%;
+        --chart-2: 208 60% 62%;
+        --chart-3: 44 89% 61%;
+        --chart-4: 108 40% 58%;
+        --chart-5: 42 59% 80%;
+        --paper-fibre: repeating-linear-gradient(
+            12deg,
+            rgba(255, 255, 255, 0.025) 0 2px,
+            transparent 2px 7px
+        );
     }
 }
 
@@ -336,6 +388,625 @@ body {
     }
     body {
         @apply bg-background text-foreground min-h-dvh-screen;
+        background-image: var(--paper-fibre);
         overscroll-behavior: none;
+    }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * AHK motion
+ * Rules: animate only transform + opacity (compositor work, no layout or paint
+ * per frame), run once on mount or tie to scroll position, no JS timers.
+ * Everything here switches off under prefers-reduced-motion.
+ * ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+    --ahk-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ahk-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --ahk-stagger: 70ms;
+}
+
+@keyframes ahk-rise {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes ahk-fade-up {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes ahk-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes ahk-halo {
+    0%,
+    100% {
+        opacity: 0.35;
+        transform: scale(0.92);
+    }
+    50% {
+        opacity: 0.75;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes ahk-drift {
+    0%,
+    100% {
+        transform: translate3d(-6%, -4%, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(6%, 5%, 0) scale(1.12);
+    }
+}
+
+@keyframes ahk-pop {
+    0% {
+        transform: scale(1);
+    }
+    45% {
+        transform: scale(1.18);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Translate only (no scale): virtualized lists measure rows with getBoundingClientRect. */
+@keyframes ahk-reveal {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Entrances use fill-mode `backwards`: hold the start frame during the delay, then hand
+   transform back to the element so hover/press transitions keep working afterwards. */
+
+/* Staggered entrance: set --ahk-i (0, 1, 2…) inline for the cascade. */
+.ahk-enter {
+    animation: ahk-rise 0.55s var(--ahk-ease-out) backwards;
+    animation-delay: calc(var(--ahk-i, 0) * var(--ahk-stagger));
+}
+
+/* Tab content swap: short so switching tabs never feels slow. */
+.ahk-tab-enter {
+    animation: ahk-fade-up 0.24s var(--ahk-ease-out) backwards;
+}
+
+/* Logo letters draw in once (three tiny paths; runs ~0.9 s total). */
+.ahk-mark-draw path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: ahk-draw 0.7s var(--ahk-ease-out) forwards;
+}
+.ahk-mark-draw path:nth-child(2) {
+    animation-delay: 0.12s;
+}
+.ahk-mark-draw path:nth-child(3) {
+    animation-delay: 0.24s;
+}
+
+/* Soft breathing glow behind the logo: a gradient layer animated by opacity/scale only. */
+.ahk-mark-halo::before {
+    content: '';
+    position: absolute;
+    inset: -35%;
+    z-index: -1;
+    border-radius: 9999px;
+    border-radius: 0;
+    inset: -12%;
+    background: hsl(var(--paper-mustard) / 0.55);
+    clip-path: polygon(8% 4%, 50% 0, 94% 8%, 100% 52%, 90% 96%, 48% 100%, 4% 90%, 0 46%);
+    transform: rotate(-8deg);
+    pointer-events: none;
+}
+
+/* Ambient neon backdrop: two big blurred-looking gradients that drift slowly.
+   No filter: blur (costly on TV engines); the softness comes from the gradient itself. */
+.ahk-ambient {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+.ahk-ambient::before,
+.ahk-ambient::after {
+    content: '';
+    position: absolute;
+    width: 70vmax;
+    height: 70vmax;
+    border-radius: 9999px;
+    opacity: 0.22;
+    will-change: transform;
+}
+.ahk-ambient::before {
+    top: -18vmax;
+    left: -14vmax;
+    width: 46vmax;
+    height: 46vmax;
+    border-radius: 0;
+    background: hsl(var(--paper-tomato));
+    clip-path: polygon(50% 0, 82% 9%, 100% 40%, 93% 78%, 60% 100%, 22% 92%, 0 60%, 8% 18%);
+    animation: ahk-drift 22s ease-in-out infinite;
+}
+.ahk-ambient::after {
+    bottom: -20vmax;
+    right: -16vmax;
+    width: 50vmax;
+    height: 50vmax;
+    border-radius: 0;
+    background: hsl(var(--paper-blue));
+    clip-path: polygon(10% 6%, 52% 0, 96% 12%, 100% 58%, 84% 96%, 40% 100%, 4% 82%, 0 36%);
+    animation: ahk-drift 26s ease-in-out infinite reverse;
+}
+.ahk-ambient::before,
+.ahk-ambient::after {
+    opacity: 0.16;
+}
+:root:not(.dark) .ahk-ambient::before,
+:root:not(.dark) .ahk-ambient::after {
+    opacity: 0.14;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * Paper Cutout helpers
+ * .paper-wobble   hand-cut rounded corners (keeps focus rings, unlike clip-path)
+ * .paper-torn     torn construction-paper edge (decorative surfaces only)
+ * .paper-sheet    cream paper card with an offset "glued on" shadow
+ * .paper-tape     strip of masking tape across the top edge
+ * .paper-scribble crayon underline under display text
+ * ────────────────────────────────────────────────────────────────────────── */
+.paper-wobble {
+    border-radius: 18px 12px 20px 10px / 12px 20px 10px 18px;
+}
+.paper-torn {
+    clip-path: polygon(
+        0 3%,
+        12% 0,
+        30% 2.5%,
+        50% 0.5%,
+        70% 3%,
+        88% 0,
+        100% 2.5%,
+        99% 50%,
+        100% 97%,
+        84% 100%,
+        64% 97.5%,
+        44% 100%,
+        24% 97%,
+        8% 100%,
+        0 97.5%,
+        1% 50%
+    );
+}
+.paper-sheet {
+    background-color: hsl(var(--card));
+    background-image: var(--paper-fibre);
+    box-shadow: 3px 5px 0 rgba(var(--paper-shadow-rgb), 0.2);
+}
+.paper-tape {
+    position: relative;
+}
+.paper-tape::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -0.45rem;
+    width: 3.75rem;
+    height: 0.95rem;
+    margin-left: -1.875rem;
+    background: hsl(var(--paper-mustard) / 0.78);
+    transform: rotate(-4deg);
+    pointer-events: none;
+    z-index: 1;
+}
+.paper-scribble {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 40 2, 80 9, 120 5 S 190 3, 208 6' fill='none' stroke='%23E85D3F' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 0.4em;
+    padding-bottom: 0.25em;
+}
+
+/* Pressable cards/buttons: lift on hover, settle on press. */
+.ahk-press {
+    transition:
+        transform 0.18s var(--ahk-ease-out),
+        box-shadow 0.25s var(--ahk-ease-out),
+        border-color 0.25s var(--ahk-ease-out);
+}
+@media (hover: hover) {
+    .ahk-press:hover {
+        transform: translate3d(0, -2px, 0);
+    }
+}
+.ahk-press:active {
+    transform: scale(0.98);
+}
+
+/* Bottom nav: sliding pill under the active tab + icon pop on selection. */
+.ahk-nav-indicator {
+    transition: transform 0.38s var(--ahk-ease-spring);
+    will-change: transform;
+}
+.ahk-nav-pop {
+    animation: ahk-pop 0.32s var(--ahk-ease-out);
+}
+
+/* Scroll reveal: list rows and cards ease in as they scroll into view.
+   Uses CSS scroll-driven animations (no JS, runs off the main thread). Browsers without
+   support (older TVs, older Safari) simply show the content as-is. */
+@supports (animation-timeline: view()) {
+    .ahk-reveal {
+        animation: ahk-reveal linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+    }
+}
+
+/* Old TV engines (Chrome < 104 lacks the `translate` property): skip the always-running
+   decoration so idle TVs stay cool; entrances and reveals still run once. */
+@supports not (translate: none) {
+    .ahk-ambient,
+    .ahk-mark-halo::before {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ahk-enter,
+    .ahk-tab-enter,
+    .ahk-nav-pop,
+    .ahk-reveal,
+    .ahk-mark-halo::before,
+    .ahk-ambient::before,
+    .ahk-ambient::after {
+        animation: none !important;
+    }
+    .ahk-mark-draw path {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+    .ahk-press,
+    .ahk-nav-indicator {
+        transition: none;
+    }
+}
+
+/* Party: cheer emoji rising on the big screen. --ahk-drift sets the sideways sway. */
+@keyframes ahk-float-up {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale(0.6);
+    }
+    10% {
+        opacity: 1;
+        transform: translate3d(0, -6vh, 0) scale(1.2);
+    }
+    75% {
+        opacity: 1;
+        transform: translate3d(calc(var(--ahk-drift, 0px) * 0.75), -46vh, 0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(var(--ahk-drift, 0px), -60vh, 0) scale(1);
+    }
+}
+
+@keyframes ahk-pop-fade {
+    0% {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+    15% {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1);
+    }
+}
+
+.ahk-float-emoji {
+    animation: ahk-float-up 3.4s ease-out forwards;
+    will-change: transform, opacity;
+}
+
+.ahk-pop-emoji {
+    animation: ahk-float-up 1.2s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ahk-float-emoji,
+    .ahk-pop-emoji {
+        animation: ahk-pop-fade 2.4s ease forwards;
+    }
+}
+
+/* Big screen: the side panel slides in and the video shrinks beside it (nothing on top). */
+.ahk-stage-area {
+    transform-origin: 0 0;
+    transition: transform 0.7s var(--ahk-ease-out);
+    will-change: transform;
+}
+
+.ahk-stage-rail {
+    transition:
+        transform 0.7s var(--ahk-ease-out),
+        opacity 0.4s ease;
+}
+
+.ahk-stage-rail--closed {
+    transform: translate3d(100%, 0, 0);
+    opacity: 0;
+}
+
+.ahk-stage-rail--open {
+    transform: none;
+    opacity: 1;
+}
+
+/* Phone held upright: the video box changes shape (16:9 on top), so it is sized directly. */
+.ahk-stage-area--portrait {
+    transition:
+        transform 0.7s var(--ahk-ease-out),
+        width 0.7s var(--ahk-ease-out),
+        height 0.7s var(--ahk-ease-out);
+}
+
+/* ...and the panel lives under the video, sliding up from the bottom. */
+.ahk-stage-rail--bottom {
+    transition:
+        transform 0.7s var(--ahk-ease-out),
+        top 0.7s var(--ahk-ease-out),
+        height 0.7s var(--ahk-ease-out),
+        opacity 0.4s ease;
+}
+
+.ahk-stage-rail--bottom.ahk-stage-rail--closed {
+    transform: translate3d(0, 100%, 0);
+}
+
+/* The "Up next" screen fits the video's box (never over the panel or the race track). */
+[data-tv-route] .tv-next-up-overlay.tv-next-up-overlay {
+    top: var(--ahk-stage-y, 0px);
+    left: var(--ahk-stage-x, 0px);
+    right: auto;
+    bottom: auto;
+    width: var(--ahk-stage-w, 100%);
+    height: var(--ahk-stage-h, 100%);
+    /* Small boxes (a phone): lay out larger, then scale down to fit the video box. */
+    width: calc(var(--ahk-stage-w, 100%) / var(--ahk-stage-fit, 1));
+    height: calc(var(--ahk-stage-h, 100%) / var(--ahk-stage-fit, 1));
+    transform: scale(var(--ahk-stage-fit, 1));
+    transform-origin: 0 0;
+    overflow: hidden;
+    transition:
+        top 0.7s var(--ahk-ease-out),
+        left 0.7s var(--ahk-ease-out),
+        width 0.7s var(--ahk-ease-out),
+        height 0.7s var(--ahk-ease-out),
+        transform 0.7s var(--ahk-ease-out);
+}
+
+/* Race track fades in with the race. */
+.ahk-race {
+    transition: opacity 0.5s ease;
+}
+
+.ahk-race--off {
+    opacity: 0;
+}
+
+.ahk-race--on {
+    opacity: 1;
+}
+
+/* Cheer fight: a paper floor under the video, colour-stroked stick men on it. */
+.ahk-fight-floor {
+    border-top: 3px dashed rgb(45 42 38 / 0.55);
+    background-color: #c9b48f;
+    background-image: var(--paper-fibre);
+    overflow: hidden;
+}
+
+.ahk-fight-floor__vs {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-6deg);
+    font-size: 4rem;
+    line-height: 1;
+    color: rgb(45 42 38 / 0.16);
+}
+
+.ahk-fighter {
+    will-change: transform;
+}
+
+.ahk-fighter__body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 0;
+}
+
+.ahk-fighter[data-facing='-1'] .ahk-fighter__body {
+    transform: scaleX(-1);
+}
+
+.ahk-fighter__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(2px 3px 0 rgb(0 0 0 / 0.3));
+}
+
+.ahk-fighter__shadow {
+    fill: rgb(0 0 0 / 0.25);
+}
+
+.ahk-fighter__pose {
+    display: none;
+}
+
+.ahk-fighter[data-pose='idle'] .ahk-fighter__pose--idle,
+.ahk-fighter[data-pose='walk'] .ahk-fighter__pose--walk,
+.ahk-fighter[data-pose='punch'] .ahk-fighter__pose--punch,
+.ahk-fighter[data-pose='kick'] .ahk-fighter__pose--kick,
+.ahk-fighter[data-pose='hit'] .ahk-fighter__pose--hit,
+.ahk-fighter[data-pose='ko'] .ahk-fighter__pose--ko,
+.ahk-fighter[data-pose='win'] .ahk-fighter__pose--win {
+    display: inline;
+}
+
+.ahk-fighter[data-pose='idle'] .ahk-fighter__svg,
+.ahk-fighter[data-pose='walk'] .ahk-fighter__svg {
+    animation: ahk-fighter-bob 0.5s ease-in-out infinite alternate;
+}
+
+.ahk-fighter[data-pose='win'] .ahk-fighter__svg {
+    animation: ahk-fighter-bob 0.25s ease-in-out infinite alternate;
+}
+
+.ahk-fighter[data-pose='ko'] .ahk-fighter__shadow {
+    display: none;
+}
+
+.ahk-fighter__face--ko {
+    opacity: 0.55;
+}
+
+@keyframes ahk-fighter-bob {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-4%);
+    }
+}
+
+.ahk-fighter__label {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    margin-bottom: 0.2rem;
+    text-align: center;
+}
+
+.ahk-fighter__name {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.85rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-shadow:
+        0 1px 0 #fff8e8,
+        0 -1px 0 #fff8e8,
+        1px 0 0 #fff8e8,
+        -1px 0 0 #fff8e8;
+}
+
+.ahk-fighter__hp {
+    display: block;
+    height: 0.45rem;
+    margin: 0.15rem auto 0;
+    width: 80%;
+    border: 2px solid #2d2a26;
+    border-radius: 999px;
+    background: #fff8e8;
+    overflow: hidden;
+}
+
+.ahk-fighter__hp-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background-color: #7fb069;
+    transition: width 0.2s ease;
+}
+
+.ahk-fighter__burst {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 10%;
+    padding: 0.1rem 0.45rem;
+    white-space: nowrap;
+    font-size: 1.4rem;
+    line-height: 1.1;
+    color: #2d2a26;
+    background: #f4c542;
+    border: 2px solid #2d2a26;
+    box-shadow: 3px 4px 0 rgb(0 0 0 / 0.35);
+    transform: translateX(-50%) rotate(-8deg);
+}
+
+.ahk-fighter[data-pose='hit'] .ahk-fighter__burst {
+    display: block;
+    animation: ahk-fighter-pow 0.32s ease-out;
+}
+
+.ahk-fighter[data-pose='ko'] .ahk-fighter__burst {
+    display: block;
+    top: 45%;
+    background: #e85d3f;
+    color: #fff8e8;
+}
+
+@keyframes ahk-fighter-pow {
+    from {
+        transform: translateX(-50%) rotate(-8deg) scale(0.4);
+    }
+    to {
+        transform: translateX(-50%) rotate(-8deg) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ahk-stage-area,
+    .ahk-stage-area--portrait,
+    .ahk-stage-rail,
+    .ahk-stage-rail--bottom,
+    .ahk-race,
+    [data-tv-route] .tv-next-up-overlay.tv-next-up-overlay {
+        transition: none;
+    }
+
+    .ahk-fighter__svg,
+    .ahk-fighter__burst,
+    .ahk-fighter[data-pose] .ahk-fighter__svg,
+    .ahk-fighter[data-pose] .ahk-fighter__burst {
+        animation: none;
     }
 }

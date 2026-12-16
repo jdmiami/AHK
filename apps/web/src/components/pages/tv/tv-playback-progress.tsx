@@ -44,7 +44,7 @@ export function TvPlaybackProgress({ className, enabled = true }: TvPlaybackProg
                     style={{ transform: `scaleX(${progress})` }}
                 />
                 <div
-                    className="tv-playback-progress__thumb absolute top-1/2 rounded-full border-[3px] border-[#3ea6ff] bg-white"
+                    className="tv-playback-progress__thumb absolute top-1/2 rounded-full border-[3px] border-[#e85d3f] bg-white"
                     style={{
                         left: `${progress * 100}%`,
                         transform: 'translate(-50%, -50%)',

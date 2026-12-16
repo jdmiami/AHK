@@ -154,7 +154,7 @@ export function TvParticipantsPanel({
                         className={({ focused }) =>
                             cn(
                                 'rounded-xl p-2 outline-none',
-                                focused && 'ring-2 ring-[#3ea6ff] ring-offset-2 ring-offset-black',
+                                focused && 'ring-2 ring-[#e85d3f] ring-offset-2 ring-offset-black',
                             )
                         }
                     >

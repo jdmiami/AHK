@@ -29,7 +29,7 @@ export function RoomSettings() {
             <ScrollArea className="h-full" hideScrollbar>
                 <div className="space-y-8 px-safe-offset pt-safe-offset">
                     <header className="px-1">
-                        <h1 className="text-lg font-semibold tracking-tight">{t('pageTitle')}</h1>
+                        <h1 className="font-display text-3xl leading-none">{t('pageTitle')}</h1>
                         <p className="mt-1 text-sm text-muted-foreground">{t('pageDescription')}</p>
                     </header>
 
