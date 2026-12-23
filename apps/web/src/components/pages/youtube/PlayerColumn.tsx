@@ -1,5 +1,6 @@
 'use client';
 
+import { PlaybackQr } from '@/components/player/playback-qr';
 import { TvSingerBadge } from '@/components/singer/tv-singer-badge';
 import { TvPartyOverlay } from '@/components/party/tv-party-overlay';
 import { KeyEngineLauncher } from '@/components/player/key-engine-launcher';
@@ -139,7 +140,7 @@ function PlayerColumnInner({
     const isTvIdle = Boolean(isTvPlayerIdle && roomId);
     const isBothIdleLayout = effectiveLayoutMode === 'both' && isTvIdle;
     const showPlayerSettingsButton =
-        effectiveLayoutMode === 'player' && !isTvPlayerIdle && hasFinePointer;
+        effectiveLayoutMode === 'player' && !isTvPlayerIdle && (hasFinePointer || isTvViewport);
 
     const viewportWidth = useViewportWidth();
     const isNarrowViewport = viewportWidth > 0 && viewportWidth < TV_MIN_WIDTH_PX;
@@ -431,39 +432,60 @@ function PlayerColumnInner({
         [ensureConnectedAndSend, roomId],
     );
 
+    const [expandedRoom, setExpandedRoom] = useState<string | null>(null);
+    const showDock = Boolean(playingNow && roomId && isTvViewport && showQRInPlayer);
+    const expanded = Boolean(showDock && expandedRoom === roomId);
     const playerSurface = (
         <div className="relative h-full w-full">
-            {playingNow ? (
-                <PlayerEmbedSurfaceMemo
-                    playingNowId={playingNow.id}
-                    isPhotoPost={isTikTokPhotoPost({ video: playingNow })}
-                    isLive={isVideoLive({ video: playingNow })}
-                    effectiveLayoutMode={effectiveLayoutMode}
-                    roomId={roomId}
-                    roomIsPlaying={roomIsPlaying}
-                    currentTime={isTikTokNow ? currentTime : 0}
-                    volume={volume}
-                    captionsEnabled={captionsEnabled}
-                    youtubeEmbedMounted={youtubeEmbedMounted}
-                    embedSeedVideoId={embedSeedVideoIdRef.current}
-                    isTikTokNow={isTikTokNow}
-                    onYoutubeReadyAction={onPlayerReady}
-                    onYoutubeStateChangeAction={onPlayerStateChange}
-                    onYoutubeErrorAction={onPlayerError}
-                    onEndedAction={handleEmbedEnded}
-                    onSkipUnplayableAction={handleSkipUnplayable}
-                    setIsPlaying={setIsPlaying}
-                    ensureConnectedAndSend={ensureConnectedAndSend}
-                    embedVariant={
-                        effectiveLayoutMode === 'both' ||
-                        (effectiveLayoutMode === 'player' && hasFinePointer)
-                            ? 'laptop'
-                            : undefined
-                    }
-                />
-            ) : (
-                <div className="absolute inset-0 bg-background" aria-hidden />
-            )}
+            <div className="absolute inset-0 flex overflow-hidden bg-black">
+                <div className="ahk-playback-video relative min-w-0 flex-1">
+                    {playingNow ? (
+                        <PlayerEmbedSurfaceMemo
+                            playingNowId={playingNow.id}
+                            isPhotoPost={isTikTokPhotoPost({ video: playingNow })}
+                            isLive={isVideoLive({ video: playingNow })}
+                            effectiveLayoutMode={effectiveLayoutMode}
+                            roomId={roomId}
+                            roomIsPlaying={roomIsPlaying}
+                            currentTime={isTikTokNow ? currentTime : 0}
+                            volume={volume}
+                            captionsEnabled={captionsEnabled}
+                            youtubeEmbedMounted={youtubeEmbedMounted}
+                            embedSeedVideoId={embedSeedVideoIdRef.current}
+                            isTikTokNow={isTikTokNow}
+                            onYoutubeReadyAction={onPlayerReady}
+                            onYoutubeStateChangeAction={onPlayerStateChange}
+                            onYoutubeErrorAction={onPlayerError}
+                            onEndedAction={handleEmbedEnded}
+                            onSkipUnplayableAction={handleSkipUnplayable}
+                            setIsPlaying={setIsPlaying}
+                            ensureConnectedAndSend={ensureConnectedAndSend}
+                            embedVariant={
+                                effectiveLayoutMode === 'both' ||
+                                (effectiveLayoutMode === 'player' && hasFinePointer)
+                                    ? 'laptop'
+                                    : undefined
+                            }
+                        />
+                    ) : (
+                        <div className="absolute inset-0 bg-background" aria-hidden />
+                    )}
+                </div>
+                {showDock && roomId && (
+                    <aside
+                        className="ahk-playback-dock relative flex h-full shrink-0 flex-col items-center overflow-hidden bg-card bg-[image:var(--paper-fibre)] text-foreground"
+                        data-expanded={expanded}
+                    >
+                        <PlaybackQr
+                            roomId={roomId}
+                            password={roomPassword}
+                            expanded={expanded}
+                            onToggle={() => setExpandedRoom(expanded ? null : roomId)}
+                        />
+                        <TvSingerBadge docked />
+                    </aside>
+                )}
+            </div>
 
             {isTvPlayerIdle && !roomId && tvSuppressAutoCreate && (
                 <div className="absolute inset-0 z-[5] flex items-center justify-center bg-background">
@@ -486,7 +508,7 @@ function PlayerColumnInner({
 
             <KeyEngineLauncher />
             <TvPlaybackUnlock />
-            <TvSingerBadge />
+            {!showDock && <TvSingerBadge />}
             <TvPartyOverlay />
 
             {isTvIdle && roomId && (
@@ -509,6 +531,18 @@ function PlayerColumnInner({
                         <TvIdleLayoutSwitch effectiveLayoutMode={effectiveLayoutMode} />
                     ) : null}
                     <LanguageSwitcher variant="overlay" />
+                    {roomId && effectiveLayoutMode === 'player' && (
+                        <Button
+                            type="button"
+                            size="icon"
+                            variant="secondary"
+                            aria-label={t('settings')}
+                            onClick={onOpenSettingsAction}
+                            className="rounded-full"
+                        >
+                            <Settings className="h-5 w-5" />
+                        </Button>
+                    )}
                 </div>
             )}
 
@@ -578,20 +612,6 @@ function PlayerColumnInner({
                     </div>
                 </div>
             )}
-
-            <div className="absolute left-safe-offset top-safe-offset z-10 flex flex-col items-start gap-2.5">
-                {!isTvPlayerIdle && roomId && isTvViewport && showQRInPlayer && (
-                    <TvPlayerQrZone
-                        roomId={roomId}
-                        roomPassword={roomPassword}
-                        locale={locale}
-                        showQR={showQRInPlayer}
-                        isIdle={false}
-                        disableLayoutMorph
-                        onOpenSettingsAction={onOpenSettingsAction}
-                    />
-                )}
-            </div>
 
             {showPlayerSettingsButton && (
                 <div className="player-settings-button pointer-events-auto absolute right-[max(var(--safe-right),0.375rem)] top-safe-offset z-20">

@@ -5,6 +5,8 @@ import { setFocus } from '@noriginmedia/norigin-spatial-navigation-core';
 import { ChevronDown, Users } from 'lucide-react';
 
 import { ParticipantsPanel, useSortedParticipants } from '@/components/room/participants-panel';
+import { getDeviceId } from '@/lib/device-id';
+import { singerFocusKey } from '@/components/room/tv-singer-actions';
 import { TvFocusable } from '@/components/pages/tv/tv-focusable';
 import { useYouTubeStore } from '@/store/youtubeStore';
 import { useScopedI18n } from '@/locales/client';
@@ -38,6 +40,15 @@ export function TvParticipantsPanel({
     const list = useSortedParticipants(participants, hostDeviceId);
     const focusKey = TV_FOCUS_KEYS.settingsParticipants;
 
+    const supported = useYouTubeStore((s) => s.room?.tvSingerControls);
+    const me = participants?.[getDeviceId() ?? ''];
+    const firstSinger =
+        supported && me?.isTvConnection && me.role === 'host' && !me.isAgent
+            ? list.find((p) => !p.isTvConnection && !p.isAgent)
+            : undefined;
+    const firstKey = firstSinger
+        ? singerFocusKey(firstSinger.deviceId, 'pause')
+        : focusKey + '_list';
     const onlineCount = useMemo(
         () => list.filter((p) => p.connectionIds.length > 0).length,
         [list],
@@ -63,13 +74,13 @@ export function TvParticipantsPanel({
         if (!open) return;
         const frame = requestAnimationFrame(() => {
             try {
-                setFocus(`${focusKey}_list`);
+                setFocus(firstKey);
             } catch {
                 // Spatial tree may not be ready.
             }
         });
         return () => cancelAnimationFrame(frame);
-    }, [open, focusKey]);
+    }, [open, firstKey]);
 
     return (
         <section>
@@ -81,6 +92,7 @@ export function TvParticipantsPanel({
                 suppressFocusChrome
                 scrollIntoViewOnFocus
                 scrollContainerRef={scrollContainerRef}
+                onClickAction={() => setOpen((prev) => !prev)}
                 onEnterPress={() => setOpen((prev) => !prev)}
                 onArrowPress={(direction) => {
                     if (direction === 'up' && open) {
@@ -137,33 +149,44 @@ export function TvParticipantsPanel({
                     role="region"
                     aria-label={tRoom('participants')}
                 >
-                    <TvFocusable
-                        focusKey={`${focusKey}_list`}
-                        accessibilityLabel={summary}
-                        suppressFocusChrome
-                        scrollIntoViewOnFocus
-                        scrollContainerRef={scrollContainerRef}
-                        onEnterPress={closePanel}
-                        onArrowPress={(direction) => {
-                            if (direction === 'up') {
-                                closePanel();
-                                return false;
-                            }
-                            return true;
-                        }}
-                        className={({ focused }) =>
-                            cn(
-                                'rounded-xl p-2 outline-none',
-                                focused && 'ring-2 ring-[#e85d3f] ring-offset-2 ring-offset-black',
-                            )
-                        }
-                    >
+                    {firstSinger ? (
                         <ParticipantsPanel
                             participants={participants}
                             hostDeviceId={hostDeviceId}
+                            className="p-2"
                             variant="tv"
+                            scrollContainerRef={scrollContainerRef}
                         />
-                    </TvFocusable>
+                    ) : (
+                        <TvFocusable
+                            focusKey={`${focusKey}_list`}
+                            accessibilityLabel={summary}
+                            suppressFocusChrome
+                            scrollIntoViewOnFocus
+                            scrollContainerRef={scrollContainerRef}
+                            onEnterPress={closePanel}
+                            onArrowPress={(direction) => {
+                                if (direction === 'up') {
+                                    closePanel();
+                                    return false;
+                                }
+                                return true;
+                            }}
+                            className={({ focused }) =>
+                                cn(
+                                    'rounded-xl p-2 outline-none',
+                                    focused &&
+                                        'ring-2 ring-[#e85d3f] ring-offset-2 ring-offset-black',
+                                )
+                            }
+                        >
+                            <ParticipantsPanel
+                                participants={participants}
+                                hostDeviceId={hostDeviceId}
+                                variant="tv"
+                            />
+                        </TvFocusable>
+                    )}
                 </div>
             ) : null}
         </section>

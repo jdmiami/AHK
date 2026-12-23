@@ -56,6 +56,9 @@ export interface Room {
     songAdjust?: SongAdjust;
     /** Whether the projector laptop's key engine is capturing audio (key changes are audible). */
     keyEngineActive?: boolean;
+    /** Advertised by servers that support the TV singer menu. */
+    tvSingerControls?: boolean;
+    operatorAccess?: boolean;
     /** Singer rotation (see `rotation.ts`), keyed by device id. */
     singers?: Record<string, Singer>;
     /** Party chat, newest last (see `party.ts`). */
@@ -99,9 +102,10 @@ export type ServerMessage =
     | { type: 'error'; message: string }
     | { type: 'errorWithCode'; code: ErrorCode; message?: string }
     | { type: 'roomClosed'; reason: string }
+    | { type: 'operatorStatus'; active: boolean; denied: boolean }
     | { type: 'youAreHost' }
     | { type: 'joinTokenMinted'; joinToken: string; roomId: string; exp: number }
-    | { type: 'kicked'; reason: string }
+    | { type: 'kicked'; reason: string; logout?: boolean }
     | { type: 'replay' }
     | { type: 'play' }
     | { type: 'pause' }

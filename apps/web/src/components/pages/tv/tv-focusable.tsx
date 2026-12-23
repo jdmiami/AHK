@@ -16,6 +16,7 @@ type TvFocusableProps<P = object> = {
     focusKey?: string;
     onEnterPress?: UseFocusableConfig<P>['onEnterPress'];
     onArrowPress?: UseFocusableConfig<P>['onArrowPress'];
+    onClickAction?: () => void;
     onFocusAction?: () => void;
     focusOnMount?: boolean;
     disabled?: boolean;
@@ -35,6 +36,7 @@ export function TvFocusable<P = object>({
     focusKey: propFocusKey,
     onEnterPress,
     onArrowPress,
+    onClickAction,
     onFocusAction: onFocus,
     focusOnMount = false,
     disabled = false,
@@ -102,6 +104,9 @@ export function TvFocusable<P = object>({
     return (
         <div
             ref={ref}
+            onClick={disabled ? undefined : onClickAction}
+            role={onClickAction ? 'button' : undefined}
+            aria-label={onClickAction ? accessibilityLabel : undefined}
             data-focused={focused ? 'true' : 'false'}
             className={cn(
                 'outline-none',

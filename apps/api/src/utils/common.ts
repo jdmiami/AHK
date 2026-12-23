@@ -83,6 +83,8 @@ export function cleanUpRoomField(room: Room): Omit<Room, 'clients'> {
     void _password;
     return {
         ...cleanedRoom,
+        tvSingerControls: true,
+        operatorAccess: Boolean(process.env.AHK_OPERATOR_HASH),
         hasPassword: Boolean(room.password),
         playingNow: cleanedRoom.playingNow
             ? sanitizeVideoForClient(cleanedRoom.playingNow as VideoWithLegacyChannel)

@@ -13,9 +13,9 @@ import { TvFocusable } from '@/components/pages/tv/tv-focusable';
 import { tvDefaultFocusLeaf } from '@/lib/tv-focus-styles';
 import { useFitScale } from '@/hooks/use-fit-scale';
 
-const IDLE_QR_SIZE = 200;
-const IDLE_QR_SIZE_LG = 240;
-const IDLE_QR_SIZE_COMPACT = 152;
+const IDLE_QR_SIZE = 232;
+const IDLE_QR_SIZE_LG = 328;
+const IDLE_QR_SIZE_COMPACT = 185;
 const CORNER_QR_SIZE = 72;
 /** Step numbers are cut from different coloured paper. */
 const STEP_PAPER = ['bg-paper-tomato', 'bg-paper-blue', 'bg-paper-mustard'] as const;
@@ -45,9 +45,7 @@ function PlayerQrMark({ shareUrl, size }: { shareUrl: string; size: number }) {
         <QRCode
             value={shareUrl}
             size={size}
-            qrStyle="dots"
-            eyeRadius={5}
-            quietZone={size >= 160 ? 4 : 2}
+            quietZone={Math.round(size * 0.09)}
             ecLevel="M"
             bgColor="#ffffff"
             fgColor="#0a0a0a"
@@ -203,6 +201,7 @@ export function TvPlayerQrZone({
                 focusKey={spatialFocusKey}
                 focusOnMount={spatialFocusOnMount}
                 accessibilityLabel={t('tvEmptyQrAria')}
+                onClickAction={onOpenSettings}
                 onEnterPress={onOpenSettings}
                 className={({ focused }) => tvDefaultFocusLeaf(focused, 'mt-0 rounded-2xl p-2')}
             >

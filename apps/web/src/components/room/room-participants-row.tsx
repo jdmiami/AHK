@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { ChevronRight, Users } from 'lucide-react';
 
 import { ParticipantsPanel, useSortedParticipants } from '@/components/room/participants-panel';
+import { OperatorAccess } from './operator-access';
 import { DeviceDisplayNameField } from '@/components/room/device-display-name-field';
 import { useYouTubeStore } from '@/store/youtubeStore';
 import { useScopedI18n } from '@/locales/client';
@@ -67,15 +68,13 @@ export function RoomParticipantsRow({ className }: RoomParticipantsRowProps) {
             </summary>
 
             <div className="space-y-4 border-t border-border bg-muted/20 px-4 py-4">
+                <OperatorAccess />
                 <DeviceDisplayNameField />
                 <div className="space-y-2">
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         {tRoom('participants')}
                     </p>
-                    <ParticipantsPanel
-                        participants={participants}
-                        hostDeviceId={hostDeviceId}
-                    />
+                    <ParticipantsPanel participants={participants} hostDeviceId={hostDeviceId} />
                 </div>
             </div>
         </details>

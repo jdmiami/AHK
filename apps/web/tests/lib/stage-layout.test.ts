@@ -2,11 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { PORTRAIT_RAIL_FRACTION, STAGE_RAIL_FRACTION, stageLayout } from '@/lib/stage-layout';
 
-const inside = (
-    a: { x: number; y: number; w: number; h: number },
-    W: number,
-    H: number,
-) => a.x >= 0 && a.y >= 0 && a.x + a.w <= W + 0.5 && a.y + a.h <= H + 0.5;
+const inside = (a: { x: number; y: number; w: number; h: number }, W: number, H: number) =>
+    a.x >= 0 && a.y >= 0 && a.x + a.w <= W + 0.5 && a.y + a.h <= H + 0.5;
 
 describe('stageLayout — landscape (TV, laptop)', () => {
     it('keeps the full screen when nothing is open', () => {
@@ -107,5 +104,24 @@ describe('stageLayout — fight floor in portrait', () => {
         const l = stageLayout(390, 844, true, true, { arena: 'floor' });
         expect(l.floor.y).toBeGreaterThanOrEqual(l.video.y + l.video.h - 0.5);
         expect(l.rail.y).toBeGreaterThanOrEqual(l.floor.y + l.floor.h - 0.5);
+    });
+});
+
+describe('QR beside the lyrics', () => {
+    it.each([
+        [1280, 720],
+        [1920, 1080],
+        [390, 844],
+    ])('keeps invites clear at %i by %i', (width, height) => {
+        for (const race of [true, false]) {
+            const normal = stageLayout(width, height, true, race, { qr: 'normal' });
+            const expanded = stageLayout(width, height, true, race, { qr: 'expanded' });
+            for (const { video, rail, portrait } of [normal, expanded]) {
+                expect(portrait ? video.y + video.h : video.x + video.w).toBeLessThanOrEqual(
+                    (portrait ? rail.y : rail.x) + 0.01,
+                );
+            }
+            if (!normal.portrait) expect(expanded.video.w).toBeLessThan(normal.video.w);
+        }
     });
 });

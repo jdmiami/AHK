@@ -46,9 +46,10 @@ export const useProfileDataStore = create<ProfileDataState>()((set, get) => ({
         if (!token) return set({ data: null });
         set({ loading: true });
         try {
-            set({ data: await fetchProfile(token) });
+            const data = await fetchProfile(token);
+            if (useSingerStore.getState().profile?.token === token) set({ data });
         } catch (error) {
-            handleSessionError(error);
+            if (useSingerStore.getState().profile?.token === token) handleSessionError(error);
         } finally {
             set({ loading: false });
         }
@@ -66,8 +67,10 @@ export const useProfileDataStore = create<ProfileDataState>()((set, get) => ({
         try {
             await setProfileFavorite(token, video, on);
         } catch (error) {
-            set({ data });
-            handleSessionError(error);
+            if (useSingerStore.getState().profile?.token === token) {
+                set({ data });
+                handleSessionError(error);
+            }
         }
     },
     clear: () => set({ data: null, loading: false }),

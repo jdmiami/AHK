@@ -2,18 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Flag, Swords } from 'lucide-react';
-import { QRCode } from 'react-qrcode-logo';
-import { CHAT_ON_TV, resolveRoomPasswordForShare, type ReactionEvent } from '@vkara/room';
+import { PlaybackQr } from '@/components/player/playback-qr';
+import { CHAT_ON_TV, type ReactionEvent } from '@vkara/room';
 
 import { SingerChip } from '@/components/singer/singer-chip';
 import { useReactionEvents, useRoomChat } from '@/hooks/use-party';
 import { useRoomLineup } from '@/hooks/use-room-lineup';
 import { useSafeInsets, useViewportSize } from '@/hooks/use-viewport-size';
 import { pointOnLoop, RACE, standings, stepRace, tapRacer, type Racer } from '@/lib/cheer-race';
-import { generateShareableUrl } from '@/lib/room-share';
 import { stageLayout } from '@/lib/stage-layout';
 import { cn } from '@/lib/utils';
-import { useCurrentLocale, useScopedI18n } from '@/locales/client';
+import { useScopedI18n } from '@/locales/client';
 import { finishCheerRound } from '@/store/cheerGameStore';
 import { useCheerRaceStore, type RaceStanding } from '@/store/cheerRaceStore';
 import { useCountdownStore } from '@/store/countdownTimersStore';
@@ -26,8 +25,6 @@ const UP_NEXT = 3;
 const OVERLAY_DESIGN_PX = 400;
 /** Below this height (landscape) the panel goes compact: a phone on its side. */
 const SHORT_SCREEN_PX = 520;
-/** Narrower than this, the room code goes under the QR instead of beside it. */
-const NARROW_RAIL_PX = 220;
 const HOUSE = { emoji: '🏠', color: '#9CA3AF' };
 
 const toStanding = (r: Racer): RaceStanding => ({
@@ -44,7 +41,10 @@ const toStanding = (r: Racer): RaceStanding => ({
  * passes `forGame` to get its space laid out whether or not a round is on.
  */
 export function useStageLayout(forGame?: 'race' | 'fight') {
-    const open = useStageRailStore((s) => s.open);
+    const panelOpen = useStageRailStore((s) => s.open);
+    const expanded = useStageRailStore((s) => s.qrExpanded);
+    const hasQr = useYouTubeStore((s) => Boolean(s.room?.playingNow && s.room.showQRInPlayer));
+    const open = panelOpen || hasQr;
     const raceOn = useStageRailStore((s) => s.raceOn);
     const game = useStageRailStore((s) => s.game);
     const hasVideo = useYouTubeStore((s) => Boolean(s.room?.playingNow));
@@ -53,15 +53,16 @@ export function useStageLayout(forGame?: 'race' | 'fight') {
     const arena = (forGame ?? game) === 'fight' ? 'floor' : 'loop';
     const layout = stageLayout(width, height, open, forGame ? true : raceOn, {
         hasVideo,
+        qr: hasQr ? (expanded ? 'expanded' : 'normal') : undefined,
         insets,
         arena,
     });
-    return { layout, open, raceOn, game, hasVideo, width, height };
+    return { layout, open, raceOn, game, hasVideo, width, height, hasQr, expanded };
 }
 
 /** The video (or idle screen), placed in the largest box left free by the panel and track. */
 export function TvStageArea({ children }: { children: React.ReactNode }) {
-    const { layout, open, raceOn, hasVideo, height } = useStageLayout();
+    const { layout, open, raceOn, hasVideo, height, hasQr } = useStageLayout();
     const { video, scale, portrait } = layout;
     // Portrait with a song: the video always sits in its 16:9 box on top (panel underneath).
     // A screen with safe-area edges (iPad home bar) also gets the box, so nothing sits under them.
@@ -83,6 +84,7 @@ export function TvStageArea({ children }: { children: React.ReactNode }) {
     return (
         <div
             className={cn('ahk-stage-area tv-fill', sized && 'ahk-stage-area--portrait')}
+            data-qr={hasQr}
             style={
                 sized
                     ? {
@@ -312,17 +314,17 @@ export function TvCheerRace() {
 export function TvStageRail() {
     const t = useScopedI18n('lineup');
     const tParty = useScopedI18n('party');
-    const tPage = useScopedI18n('youtubePage');
-    const locale = useCurrentLocale();
     const ended = useCountdownStore((s) => s.shouldShowTimer);
     const playingId = useYouTubeStore((s) => s.room?.playingNow?.id ?? null);
     const roomId = useYouTubeStore((s) => s.room?.id ?? null);
     const roomPassword = useYouTubeStore((s) => s.room?.password);
-    const showQr = useYouTubeStore((s) => s.room?.showQRInPlayer ?? true);
     const chat = useRoomChat();
     const { now, upcoming } = useRoomLineup();
-    const { layout, height } = useStageLayout();
-    const open = useStageRailStore((s) => s.open);
+    const { layout, height, open, hasQr, expanded } = useStageLayout();
+    const toggleQr = useStageRailStore((s) => s.toggleQr);
+    useEffect(() => {
+        if (!hasQr) useStageRailStore.setState({ qrExpanded: false });
+    }, [hasQr]);
     const race = useCheerRaceStore((s) => s.standings);
     const winner = useCheerRaceStore((s) => s.winner);
     const fight = useCheerRaceStore((s) => s.game) === 'fight';
@@ -372,7 +374,6 @@ export function TvStageRail() {
 
     // Short screen on its side (a phone as the big screen): tighter panel, fewer lines.
     const short = !layout.portrait && height < SHORT_SCREEN_PX;
-    const narrow = !layout.portrait && layout.rail.w < NARROW_RAIL_PX;
     const lines = chat.slice(short ? -2 : -CHAT_ON_TV);
     // Portrait with no song: a small chat strip under the join screen (which has the QR already).
     const compact = layout.portrait && !playingId;
@@ -398,47 +399,26 @@ export function TvStageRail() {
                     ? 'max(1rem, env(safe-area-inset-bottom, 0px))'
                     : undefined,
             }}
+            data-qr={hasQr}
             aria-hidden={!open}
             aria-label={t('title')}
         >
-            {roomId && showQr && !compact ? (
-                <div
-                    className={cn(
-                        'flex shrink-0',
-                        narrow ? 'flex-col items-start gap-1' : 'items-center gap-3',
+            {roomId && hasQr && (
+                <PlaybackQr
+                    roomId={roomId}
+                    password={roomPassword}
+                    expanded={expanded}
+                    onToggle={toggleQr}
+                    maxSize={Math.max(
+                        64,
+                        Math.min(
+                            layout.rail.h - (short ? 85 : 130),
+                            layout.rail.w * (expanded ? 0.94 : layout.portrait ? 0.44 : 0.84),
+                            layout.rail.h * (expanded ? 0.72 : 0.38),
+                        ),
                     )}
-                >
-                    <div className="paper-tape shrink-0 -rotate-2 bg-white p-1.5 shadow-[3px_4px_0_rgb(0_0_0_/_0.35)]">
-                        <QRCode
-                            value={generateShareableUrl({
-                                roomId,
-                                password: resolveRoomPasswordForShare(roomPassword ?? undefined),
-                                locale,
-                            })}
-                            size={short ? 64 : 92}
-                            qrStyle="dots"
-                            eyeRadius={5}
-                            quietZone={2}
-                            ecLevel="M"
-                            bgColor="#ffffff"
-                            fgColor="#0a0a0a"
-                        />
-                    </div>
-                    <div className="min-w-0">
-                        <p className="font-display text-lg leading-none text-muted-foreground">
-                            {tPage('tvRoomCode')}
-                        </p>
-                        <p
-                            className={cn(
-                                'font-display tabular-nums leading-none tracking-wider text-paper-mustard',
-                                short ? 'text-3xl' : 'text-5xl',
-                            )}
-                        >
-                            {roomId}
-                        </p>
-                    </div>
-                </div>
-            ) : null}
+                />
+            )}
 
             {winner ? (
                 <section

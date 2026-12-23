@@ -45,6 +45,7 @@ export const wsClientMessageSchema = z.discriminatedUnion('type', [
     withBase({ type: z.literal('ping') }),
     withBase({
         type: z.literal('createRoom'),
+        tvKey: z.string().uuid().optional(),
         password: z.string().optional(),
         preferredRoomId: z.string().optional(),
         restore: tvRoomRestoreSchema.optional(),
@@ -136,6 +137,20 @@ export const wsClientMessageSchema = z.discriminatedUnion('type', [
     withBase({ type: z.literal('setSingerPaused'), paused: z.boolean() }),
     /** Let everyone waiting go first this round. */
     withBase({ type: z.literal('skipMyTurn') }),
+    withBase({
+        type: z.literal('operatorAccess'),
+        roomId: z.string().regex(/^\d{4}$/),
+        code: z.string().max(128).optional(),
+    }),
+    withBase({
+        type: z.literal('manageSinger'),
+        tvKey: z.string().uuid().optional(),
+        action: z.enum(['skip', 'sitOut', 'resume', 'removeNext', 'remove', 'logout']),
+        targetDeviceId: z.string().min(1).max(128),
+        targetJoinedAt: z.number().int().nonnegative(),
+        roomId: z.string().regex(/^\d{4}$/),
+        nextVideoId: z.string().min(1).optional(),
+    }),
     /** Party: a cheer emoji that pops on the big screen (checked against the allowed list on the server). */
     withBase({ type: z.literal('sendReaction'), emoji: z.string().max(16) }),
     /** Party chat line (cleaned and shortened on the server). */

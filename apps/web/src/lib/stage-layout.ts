@@ -32,6 +32,7 @@ export interface StageInsets {
 export interface StageOptions {
     /** A song is loaded (portrait gives it a 16:9 box at the top). Default true. */
     hasVideo?: boolean;
+    qr?: 'normal' | 'expanded';
     /** Safe-area insets (notch, home bar) to keep the video clear of. */
     insets?: Partial<StageInsets>;
     /**
@@ -82,7 +83,9 @@ export function stageLayout(
     }
     // Safe-area edges (an iPad's home bar, a rounded corner) stay clear of the video.
     const { top = 0, right = 0, bottom = 0, left = 0 } = options.insets ?? {};
-    const railW = width * STAGE_RAIL_FRACTION;
+    const railW =
+        width *
+        (options.qr === 'expanded' ? 0.38 : options.qr === 'normal' ? 0.21 : STAGE_RAIL_FRACTION);
     const areaW = (railOpen ? width - railW : width - right) - left;
     const innerW = Math.max(1, areaW - band * 2);
     const innerH = Math.max(1, height - top - bottom - band * 2 - floorH);

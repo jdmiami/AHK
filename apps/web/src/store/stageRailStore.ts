@@ -9,6 +9,8 @@ export { STAGE_RAIL_FRACTION } from '@/lib/stage-layout';
  * `raceOn` means a cheer game round is on, whichever `game` it is.
  */
 export const useStageRailStore = create<{
+    qrExpanded: boolean;
+    toggleQr: () => void;
     open: boolean;
     raceOn: boolean;
     /** The game that the next cheer starts (or the current round's game). */
@@ -17,6 +19,8 @@ export const useStageRailStore = create<{
     setRaceOn: (raceOn: boolean) => void;
     setGame: (game: CheerGame) => void;
 }>()((set) => ({
+    qrExpanded: false,
+    toggleQr: () => set((s) => ({ qrExpanded: !s.qrExpanded })),
     open: false,
     raceOn: false,
     game: 'fight',

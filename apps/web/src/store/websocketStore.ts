@@ -7,6 +7,20 @@ import { getOrCreateDeviceId } from '@/lib/device-id';
 import { getDeviceLabel } from '@/lib/device-label';
 import { useRoomRejoinSecretStore } from '@/store/roomRejoinSecretStore';
 
+import { useOperator } from './operatorStore';
+
+let tvKey: string | undefined;
+function screenKey() {
+    if (tvKey) return tvKey;
+    try {
+        tvKey = sessionStorage.getItem('ahk-screen') || uuid();
+        sessionStorage.setItem('ahk-screen', tvKey);
+    } catch {
+        tvKey = uuid();
+    }
+    return tvKey;
+}
+
 class WebSocketManager {
     private static instance: WebSocketManager | null = null;
     private socket: WebSocket | null = null;
@@ -119,6 +133,7 @@ class WebSocketManager {
     };
 
     private setStatus = (status: ConnectionStatus) => {
+        if (status !== 'OPEN') useOperator.setState({ active: false, denied: false });
         useWebSocketStore.setState({ connectionStatus: status });
     };
 
@@ -189,6 +204,13 @@ class WebSocketManager {
                 return;
             }
 
+            if (message.type === 'operatorStatus') {
+                useOperator.setState({ active: message.active, denied: message.denied });
+                return;
+            }
+            if (['roomJoined', 'roomClosed', 'kicked', 'leftRoom'].includes(message.type)) {
+                useOperator.setState({ active: false, denied: false });
+            }
             useWebSocketStore.setState({ lastMessage: message });
         } catch (error) {
             console.error('Error parsing message:', error);
@@ -305,7 +327,15 @@ class WebSocketManager {
             useRoomRejoinSecretStore.getState().stashPendingPassword(message.password);
         }
 
-        if (message.type === 'ping') {
+        if (message.type === 'createRoom' && message.isTvClient) message.tvKey = screenKey();
+        if (message.type === 'manageSinger') message.tvKey = screenKey();
+
+        // Never cache or replay credentials or moderation commands after reconnecting.
+        if (
+            message.type === 'ping' ||
+            message.type === 'operatorAccess' ||
+            message.type === 'manageSinger'
+        ) {
             this.sendMessageToServer(message);
             return message.id;
         }

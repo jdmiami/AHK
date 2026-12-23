@@ -57,6 +57,8 @@ const ADD_MESSAGES = new Set(['addVideo', 'addVideoAndMoveToTop', 'playNow', 'im
 import type { ClientMessage, TvRoomRestoreState } from '@vkara/validators/ws/client-message';
 import { applyTvRestoreToRoom } from '@/modules/room/apply-tv-restore';
 import { applyClaimHost, canJoinWhenLocked } from '@/modules/room/participant-policy';
+import { SingerAccess } from './singer-access';
+import { manageSinger } from '@/modules/room/manage-singer';
 import { assignHostOnJoin } from '@/modules/room/assign-host';
 import { upsertParticipant } from '@/modules/room/upsert-participant';
 import { publishToRoom } from '@/modules/room/room-broadcast';
@@ -218,6 +220,7 @@ async function roomIdExists(roomId: string): Promise<boolean> {
 }
 
 export function createRoomService({ wsConnections, sendToClient }: RoomServiceDeps) {
+    const access = new SingerAccess();
     async function buildClientDeviceIdMap(
         clientIds: string[],
         fallbackDeviceId: string,
@@ -237,6 +240,7 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
         ws: ElysiaWS,
         opts: { removeParticipant?: boolean } = {},
     ): Promise<string | null> {
+        access.lock(ws.id);
         const clientInfo = await getClientInfo(ws.id);
         if (!clientInfo?.roomId) return null;
 
@@ -468,6 +472,7 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
             password?: string;
             preferredRoomId?: string;
             restore?: TvRoomRestoreState;
+            tvKey?: string;
             deviceId?: string;
             isTvClient?: boolean;
             displayName?: string;
@@ -518,6 +523,7 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
         }
 
         await writeRoom(roomId, room);
+        access.created(room, isTvClient ? options.tvKey : undefined);
         await joinRoomInternal(ws, roomId, {
             deviceId,
             isTvClient,
@@ -781,6 +787,7 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
 
         // Notify target sockets before eviction so they can clear local room state.
         for (const connectionId of affectedClientIds) {
+            access.lock(connectionId);
             const targetWs = wsConnections.get(connectionId);
             if (targetWs) {
                 targetWs.unsubscribe(roomId);
@@ -890,6 +897,7 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
         lastPlaybackBroadcastByRoom.delete(roomId);
 
         for (const clientId of room.clients) {
+            access.lock(clientId);
             const clientWs = wsConnections.get(clientId);
             if (clientWs) {
                 clientWs.unsubscribe(roomId);
@@ -1214,6 +1222,35 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
         broadcastRoomState(roomId, room);
     }
 
+    async function handleSingerControl(
+        ws: ElysiaWS,
+        command: Extract<ClientMessage, { type: 'manageSinger' }>,
+    ) {
+        const roomId = await validateClientInRoom(ws);
+        const actorId = await resolveDeviceIdForWs(ws);
+        if (!actorId) throw new RoomError(ErrorCode.NOT_IN_ROOM);
+        let removed: string[] = [];
+        const room = await mutateRoom(roomId, (current) => {
+            const authority = access.authority(current, actorId, ws.id, command.tvKey);
+            removed = manageSinger(current, actorId, ws.id, command, Date.now(), authority);
+        });
+        for (const id of removed) {
+            access.lock(id);
+            const socket = wsConnections.get(id);
+            if (socket) {
+                socket.unsubscribe(roomId);
+                const logout = command.action === 'logout';
+                sendToClient(socket, {
+                    type: 'kicked',
+                    reason: logout ? 'Signed out by operator' : 'Removed by operator',
+                    logout,
+                });
+            }
+        }
+        await Promise.all(removed.map((id) => redis.hdel(`client:${id}`, 'roomId', 'deviceId')));
+        broadcastRoomState(roomId, room);
+    }
+
     async function skipMyTurn(ws: ElysiaWS): Promise<void> {
         const roomId = await validateClientInRoom(ws);
         const deviceId = await resolveDeviceIdForWs(ws);
@@ -1508,7 +1545,11 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
                 room.videoQueue = room.videoQueue.filter((v) => v.id !== video.id);
             }
 
-            if (!room.playingNow && room.videoQueue.length <= 0) {
+            if (
+                !room.playingNow &&
+                room.videoQueue.length <= 0 &&
+                !(video.singerId && room.singers?.[video.singerId]?.paused)
+            ) {
                 room.playingNow = video;
                 room.isPlaying = true;
                 room.currentTime = 0;
@@ -1614,6 +1655,7 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
                     password: message.password,
                     preferredRoomId: message.preferredRoomId,
                     restore: message.restore,
+                    tvKey: message.tvKey,
                     deviceId: message.deviceId,
                     isTvClient: message.isTvClient,
                     displayName: message.displayName,
@@ -1735,6 +1777,23 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
                 break;
             case 'setSingerPaused':
                 await setSingerPaused(ws, message.paused);
+                break;
+            case 'operatorAccess': {
+                const roomId = await validateClientInRoom(ws);
+                const room = await requireRoom(roomId);
+                const actorId = await resolveDeviceIdForWs(ws);
+                if (message.roomId !== roomId || !actorId)
+                    throw new RoomError(ErrorCode.NOT_IN_ROOM);
+                const active = access.unlock(room, actorId, ws.id, message.code);
+                sendToClient(ws, {
+                    type: 'operatorStatus',
+                    active,
+                    denied: message.code !== undefined && !active,
+                });
+                break;
+            }
+            case 'manageSinger':
+                await handleSingerControl(ws, message);
                 break;
             case 'skipMyTurn':
                 await skipMyTurn(ws);

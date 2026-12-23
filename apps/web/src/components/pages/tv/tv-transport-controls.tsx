@@ -1,11 +1,12 @@
 'use client';
 
-import { Pause, Play, RotateCcw, SkipForward, Settings } from 'lucide-react';
+import { Pause, Play, RotateCcw, SkipForward, Settings, QrCode } from 'lucide-react';
 import { FocusContext, useFocusable } from '@noriginmedia/norigin-spatial-navigation-react';
 import { useEffect, type ReactNode } from 'react';
 
 import { useScopedI18n } from '@/locales/client';
 import { usePlayerAction } from '@/hooks/use-player-action';
+import { useStageRailStore } from '@/store/stageRailStore';
 import { useYouTubeStore } from '@/store/youtubeStore';
 import { seedTvFocus, TV_FOCUS_KEYS } from '@/lib/tv-spatial-nav';
 import { tvTransportButton, tvTransportIconClass } from '@/lib/tv-focus-styles';
@@ -54,7 +55,9 @@ function TransportControl({
                 <button
                     type="button"
                     tabIndex={-1}
-                    aria-hidden
+                    disabled={disabled}
+                    onClick={onEnterPress}
+                    aria-label={label}
                     className={tvTransportButton(focused, variant)}
                 >
                     {icon}
@@ -72,6 +75,10 @@ export function TvTransportControls({
     onOpenSettingsAction,
 }: TvTransportControlsProps) {
     const t = useScopedI18n('tvPage');
+    const tPage = useScopedI18n('youtubePage');
+    const showQr = useYouTubeStore((s) => s.room?.showQRInPlayer);
+    const expanded = useStageRailStore((s) => s.qrExpanded);
+    const toggleQr = useStageRailStore((s) => s.toggleQr);
     const roomIsPlaying = useYouTubeStore((s) => s.room?.isPlaying ?? false);
     const hasPlaying = Boolean(useYouTubeStore((s) => s.room?.playingNow));
 
@@ -111,7 +118,20 @@ export function TvTransportControls({
                 role="toolbar"
                 aria-label={t('controls')}
             >
-                <div className="hidden min-w-0 md:block" aria-hidden />
+                <div className="col-start-1 flex min-w-0 justify-start">
+                    {showQr && (
+                        <TransportControl
+                            focusKey="TV_CTRL_QR"
+                            label={expanded ? tPage('reduceQr') : tPage('expandQr')}
+                            disabled={!visible || settingsOpen}
+                            variant="secondary"
+                            onRevealAction={onRevealAction}
+                            onArrowPress={queueDown}
+                            onEnterPress={toggleQr}
+                            icon={<QrCode className={tvTransportIconClass()} aria-hidden />}
+                        />
+                    )}
+                </div>
 
                 <div className="tv-transport-cluster col-start-2 flex items-center justify-center">
                     <TransportControl

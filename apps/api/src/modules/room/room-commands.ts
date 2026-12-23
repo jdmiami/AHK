@@ -38,7 +38,11 @@ export async function addVideoToRoom(roomId: string, video: YouTubeVideo): Promi
                 throw new RoomError(ErrorCode.ALREADY_IN_QUEUE);
             }
 
-            if (!room.playingNow && room.videoQueue.length <= 0) {
+            if (
+                !room.playingNow &&
+                room.videoQueue.length <= 0 &&
+                !(video.singerId && room.singers?.[video.singerId]?.paused)
+            ) {
                 room.playingNow = video;
                 room.isPlaying = true;
                 room.currentTime = 0;
@@ -132,7 +136,11 @@ export async function nextVideoInRoom(
                 ];
             }
 
-            room.videoQueue = mergeQueueAfterAdvance(snapshotQueue, remainingQueue, room.videoQueue);
+            room.videoQueue = mergeQueueAfterAdvance(
+                snapshotQueue,
+                remainingQueue,
+                room.videoQueue,
+            );
 
             if (nextPlayable) {
                 room.playingNow = nextPlayable;
@@ -173,4 +181,3 @@ async function loadAfterAdvance(roomId: string): Promise<Room | null> {
         return null;
     }
 }
-

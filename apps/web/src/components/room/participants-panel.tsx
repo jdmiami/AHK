@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useId, useMemo, useState, type RefObject } from 'react';
 import type { Participant } from '@vkara/room';
 import { Crown, Monitor, MoreHorizontal, Smartphone, UserMinus, UserX, Bot } from 'lucide-react';
 
@@ -23,6 +23,9 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useOperator } from '@/store/operatorStore';
+import { TvSingerActions } from './tv-singer-actions';
+import { useYouTubeStore } from '@/store/youtubeStore';
 import { cn } from '@/lib/utils';
 
 type ParticipantsPanelProps = {
@@ -31,6 +34,7 @@ type ParticipantsPanelProps = {
     className?: string;
     /** Compact list for TV settings rail. */
     variant?: 'default' | 'tv';
+    scrollContainerRef?: RefObject<HTMLDivElement | null>;
 };
 
 type PendingAction =
@@ -143,12 +147,23 @@ export function ParticipantsPanel({
     hostDeviceId,
     className,
     variant = 'default',
+    scrollContainerRef,
 }: ParticipantsPanelProps) {
     const tRoom = useScopedI18n('roomSettings');
     const { ensureConnectedAndSend } = useWebSocket();
     const myDeviceId = getOrCreateDeviceId();
     const list = useSortedParticipants(participants, hostDeviceId);
     const isTv = variant === 'tv';
+    const operator = useOperator((s) => s.active);
+    const canManageSingers = useYouTubeStore((s) => {
+        const me = myDeviceId && s.room?.participants[myDeviceId];
+        return Boolean(
+            s.room?.tvSingerControls &&
+            me &&
+            !me.isAgent &&
+            (operator || (me.isTvConnection && me.role === 'host')),
+        );
+    });
     const statusId = useId();
     const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
     const [statusMessage, setStatusMessage] = useState('');
@@ -224,13 +239,18 @@ export function ParticipantsPanel({
                     const isHost = isParticipantHost(participant, hostDeviceId);
                     const isOnline = participant.connectionIds.length > 0;
                     const Icon = participant.isTvConnection ? Monitor : Smartphone;
+                    const showSingerControls =
+                        canManageSingers &&
+                        !isYou &&
+                        !participant.isTvConnection &&
+                        !participant.isAgent;
                     const showActions = !isTv && iAmHost && !isYou;
 
                     return (
                         <li
                             key={participant.deviceId}
                             className={cn(
-                                'flex items-center gap-3 rounded-lg border px-3 py-2.5',
+                                'flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2.5',
                                 isTv
                                     ? 'border-white/10 bg-white/5 text-white'
                                     : 'border-border bg-card text-foreground',
@@ -324,6 +344,14 @@ export function ParticipantsPanel({
                                     }
                                 />
                             ) : null}
+                            {showSingerControls && (
+                                <TvSingerActions
+                                    key={participant.joinedAt}
+                                    participant={participant}
+                                    spatial={isTv}
+                                    scrollContainerRef={scrollContainerRef}
+                                />
+                            )}
                         </li>
                     );
                 })}

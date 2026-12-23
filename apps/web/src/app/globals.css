@@ -229,22 +229,6 @@ html[data-vkara-remote-chrome='full'] {
         z-index: 1;
     }
 
-    /** TV player QR (corner) — always fully visible over the video */
-    .player-qr-zone {
-        opacity: 1;
-        cursor: none;
-        filter: drop-shadow(0 4px 16px rgb(0 0 0 / 0.55));
-    }
-
-    .player-qr-zone,
-    .player-qr-zone *,
-    .player-qr-zone:hover,
-    .player-qr-zone:hover *,
-    .player-qr-zone:focus-visible,
-    .player-qr-zone:focus-visible * {
-        cursor: none;
-    }
-
     /** Laptop player settings — dim by default, full opacity on hover */
     .player-settings-button {
         opacity: 0.5;
@@ -1009,4 +993,34 @@ body {
     .ahk-fighter[data-pose] .ahk-fighter__burst {
         animation: none;
     }
+}
+
+/* Reserve real space for the invite. Resizing this flex sibling keeps the player mounted. */
+.ahk-playback-dock {
+    width: 21%;
+    padding: 4.5rem 1.2% 1rem;
+    transition: width 320ms var(--ahk-ease-out);
+}
+.ahk-playback-dock[data-expanded='true'] {
+    width: 38%;
+}
+.ahk-playback-dock .ahk-playback-qr {
+    max-width: 65vh;
+}
+.ahk-playback-qr canvas {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    border-radius: 0.5rem;
+}
+.ahk-stage-area[data-qr='true'],
+.ahk-stage-rail[data-qr='true'] {
+    /* Both boxes use the same boundary, including on the frame expansion starts. */
+    transition: none;
+}
+.ahk-stage-rail[data-qr='true'] {
+    z-index: 25;
+}
+@media (prefers-reduced-motion: reduce) {
+    .ahk-playback-dock { transition: none; }
 }

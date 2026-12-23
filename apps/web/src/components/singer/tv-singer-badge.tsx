@@ -9,7 +9,7 @@ const TV_UP_NEXT = 3;
 const HOUSE = { emoji: '🏠', color: '#9CA3AF' };
 
 /** Big screen: who is singing now and the next few in line, readable from the room. */
-export function TvSingerBadge() {
+export function TvSingerBadge({ docked = false }: { docked?: boolean }) {
     const t = useScopedI18n('lineup');
     const { now, upcoming } = useRoomLineup();
     const anySinger = Boolean(now?.singer) || upcoming.some((entry) => entry.singer);
@@ -18,15 +18,19 @@ export function TvSingerBadge() {
 
     return (
         <div
-            className="pointer-events-none absolute bottom-6 right-6 z-20 flex w-[min(36rem,46vw)] flex-col items-end gap-2"
+            className={
+                docked
+                    ? 'mt-5 flex w-full min-w-0 flex-col items-center gap-3 overflow-hidden'
+                    : 'pointer-events-none absolute bottom-6 right-6 z-20 flex w-[min(36rem,46vw)] flex-col items-end gap-2'
+            }
             aria-label={t('title')}
         >
             {now.singer ? (
                 <SingerChip
                     singer={now.singer}
-                    size="lg"
+                    size={docked ? 'md' : 'lg'}
                     suffix={t('tvSinging')}
-                    className="-rotate-1 bg-card shadow-[4px_5px_0_rgb(0_0_0_/_0.35)]"
+                    className="max-w-full -rotate-1 bg-card shadow-[4px_5px_0_rgb(0_0_0_/_0.35)]"
                 />
             ) : null}
             {next.length > 0 ? (
@@ -46,9 +50,17 @@ export function TvSingerBadge() {
                                 <SingerChip
                                     singer={entry.singer ?? { ...HOUSE, stageName: t('house') }}
                                     size="md"
-                                    className="shrink-0 px-3 text-base"
+                                    className={
+                                        docked ? 'min-w-0 max-w-full' : 'shrink-0 px-3 text-base'
+                                    }
                                 />
-                                <span className="min-w-0 truncate text-lg text-foreground/90">
+                                <span
+                                    className={
+                                        docked
+                                            ? 'sr-only'
+                                            : 'min-w-0 truncate text-lg text-foreground/90'
+                                    }
+                                >
                                     {entry.video.title}
                                 </span>
                             </li>
