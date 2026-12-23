@@ -284,7 +284,7 @@ function SearchPageOverlayContent({
 
     return ReactDOM.createPortal(
         <div
-            className={`${positionClass} inset-0 z-[190] flex flex-col bg-background text-foreground`}
+            className={`house-search-panel ${positionClass} inset-0 z-[190] flex flex-col bg-background text-foreground`}
             role="dialog"
             aria-modal="true"
             aria-label={t('search')}

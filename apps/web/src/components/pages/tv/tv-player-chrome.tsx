@@ -35,7 +35,7 @@ function TvPlayerChromeInner({
 }: TvPlayerChromeProps) {
     const wasVisibleRef = useRef(false);
 
-    const { ref, focusKey, focusSelf } = useFocusable({
+    const { ref, focusKey } = useFocusable({
         focusKey: TV_FOCUS_KEYS.playerChrome,
         trackChildren: true,
         preferredChildFocusKey: TV_FOCUS_KEYS.ctrlPlayPause,
@@ -44,23 +44,21 @@ function TvPlayerChromeInner({
     });
 
     const showControlsLayer = visible && !settingsOpen;
-    const showQueueShelf = showControlsLayer || queueExpanded;
 
     useEffect(() => {
         const becameVisible = showControlsLayer && !wasVisibleRef.current;
         wasVisibleRef.current = showControlsLayer;
 
         if (becameVisible) {
-            focusSelf();
             seedTvFocus(TV_FOCUS_KEYS.ctrlPlayPause);
         }
-    }, [showControlsLayer, focusSelf]);
+    }, [showControlsLayer]);
 
     return (
         <>
             <div
                 className={cn(
-                    'tv-fill z-30 transition-opacity duration-300',
+                    'tv-fill z-30 motion-safe:transition-opacity motion-safe:duration-200',
                     visible ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0',
                 )}
                 aria-hidden={!visible && !settingsOpen}
@@ -83,16 +81,12 @@ function TvPlayerChromeInner({
                         aria-hidden={settingsOpen || undefined}
                     >
                         <div className="tv-player-chrome__main flex min-h-0 flex-1 flex-col justify-between">
-                            {showControlsLayer ? <TvPlayerTopBar /> : null}
+                            <TvPlayerTopBar />
 
                             <div className="tv-player-chrome__stack">
-                                <TvPlaybackProgress
-                                    enabled={showControlsLayer}
-                                    className={showControlsLayer ? undefined : 'hidden'}
-                                />
+                                <TvPlaybackProgress enabled={showControlsLayer} />
                                 <TvTransportControls
                                     visible={showControlsLayer}
-                                    settingsOpen={settingsOpen}
                                     onRevealAction={onRevealAction}
                                     onQueueFocusAction={onQueueFocusAction}
                                     onOpenSettingsAction={onOpenSettingsAction}
@@ -100,25 +94,22 @@ function TvPlayerChromeInner({
                             </div>
                         </div>
 
-                        {showQueueShelf ? (
-                            <div
-                                className={cn(
-                                    'tv-queue-shelf shrink-0',
-                                    queueExpanded
-                                        ? 'tv-queue-shelf--expanded'
-                                        : 'tv-queue-shelf--peek',
-                                )}
-                            >
-                                <div className="tv-queue-shelf__clip">
-                                    <TvQueuePanel
-                                        embedded
-                                        expanded={queueExpanded}
-                                        focusEnabled={showControlsLayer && queueExpanded}
-                                        onLeaveQueueAction={onQueueCollapseAction}
-                                    />
-                                </div>
+                        {/* Keep the peek row ready for the first remote press. */}
+                        <div
+                            className={cn(
+                                'tv-queue-shelf shrink-0',
+                                queueExpanded ? 'tv-queue-shelf--expanded' : 'tv-queue-shelf--peek',
+                            )}
+                        >
+                            <div className="tv-queue-shelf__clip">
+                                <TvQueuePanel
+                                    embedded
+                                    expanded={queueExpanded}
+                                    focusEnabled={showControlsLayer && queueExpanded}
+                                    onLeaveQueueAction={onQueueCollapseAction}
+                                />
                             </div>
-                        ) : null}
+                        </div>
                     </div>
                 </FocusContext.Provider>
             </div>

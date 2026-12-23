@@ -1,10 +1,12 @@
 import '../globals.css';
+import { RoomVinyl } from '@/components/groove/room-vinyl';
+import '@/components/groove/groove.css';
 
 import { ReactNode, Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import Script from 'next/script';
 import type { Metadata, Viewport } from 'next';
-import { Geist_Mono, Gochi_Hand, Nunito } from 'next/font/google';
+import { Geist_Mono } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
 import { GoogleAnalytics } from '@next/third-parties/google';
 import { CloudflareWebAnalytics } from '@/components/analytics/cloudflare-web-analytics';
@@ -24,18 +26,6 @@ import { isAppLocale, type AppLocale } from '@/lib/locale-path';
 import { env } from '@/env';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import { getI18n, getStaticParams, setStaticParamsLocale } from '@/locales/server';
-
-/** Paper Cutout look: rounded, legible body text and a handwritten display face. */
-const paperBody = Nunito({
-    variable: '--font-paper-body',
-    subsets: ['latin', 'latin-ext'],
-});
-
-const paperDisplay = Gochi_Hand({
-    variable: '--font-paper-display',
-    weight: '400',
-    subsets: ['latin'],
-});
 
 const geistMono = Geist_Mono({
     variable: '--font-geist-mono',
@@ -68,8 +58,8 @@ export const viewport: Viewport = {
     initialScale: 1,
     viewportFit: 'cover',
     themeColor: [
-        { media: '(prefers-color-scheme: light)', color: '#e9dcc3' },
-        { media: '(prefers-color-scheme: dark)', color: '#1e2433' },
+        { media: '(prefers-color-scheme: light)', color: '#edfcc5' },
+        { media: '(prefers-color-scheme: dark)', color: '#0d0f26' },
     ],
 };
 
@@ -96,7 +86,7 @@ export default async function RootLayout({
     return (
         <html lang={appLocale} dir={dir} suppressHydrationWarning>
             <body
-                className={`${paperBody.variable} ${paperDisplay.variable} ${geistMono.variable} antialiased cursor-auto`}
+                className={`${geistMono.variable} antialiased cursor-auto`}
             >
                 {/* Guarded API shims for old Smart TV engines (Tizen 6.0 ≈ Chrome 76);
                     no-op on modern browsers. Must run before any app chunk. */}
@@ -109,7 +99,7 @@ export default async function RootLayout({
                 />
                 <ThemeProvider
                     attribute="class"
-                    defaultTheme="dark"
+                    defaultTheme="light"
                     enableSystem
                     disableTransitionOnChange
                 >
@@ -119,7 +109,9 @@ export default async function RootLayout({
                                 <SentryContextSync />
                                 <ServiceWorkerCleanup />
                                 <ExperimentsProviderReconciliation />
-                                <AppErrorBoundary>{children}</AppErrorBoundary>
+                                <AppErrorBoundary>
+                                    <RoomVinyl>{children}</RoomVinyl>
+                                </AppErrorBoundary>
                                 <ActionFeedbackHost />
                                 <Toaster />
                             </WebSocketProvider>

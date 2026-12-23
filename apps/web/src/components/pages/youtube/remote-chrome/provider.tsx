@@ -2,21 +2,15 @@
 
 import {
     createContext,
-    useCallback,
     useContext,
     useEffect,
     useMemo,
     useRef,
-    useState,
     type ReactNode,
     type RefObject,
 } from 'react';
 
-import {
-    REMOTE_CHROME_DATASET,
-    deriveLayoutPhase,
-    type NowPlayingLayoutPhase,
-} from '@/lib/remote-chrome';
+import { REMOTE_CHROME_DATASET } from '@/lib/remote-chrome';
 
 import { useSyncRemoteChromeMeasurements } from './measurements';
 
@@ -24,14 +18,10 @@ type RemoteChromeMode =
     (typeof REMOTE_CHROME_DATASET.modes)[keyof typeof REMOTE_CHROME_DATASET.modes];
 
 type RemoteChromeContextValue = {
-    layoutPhase: NowPlayingLayoutPhase;
-    animating: boolean;
     showNowPlayingBar: boolean;
     hasPlaying: boolean;
     navRef: RefObject<HTMLElement | null>;
     panelRef: RefObject<HTMLDivElement | null>;
-    onBarAnimatingChange: (animating: boolean) => void;
-    onBarAnimationComplete: (open: boolean) => void;
 };
 
 const RemoteChromeContext = createContext<RemoteChromeContextValue | null>(null);
@@ -42,14 +32,6 @@ export function useRemoteChromeContext() {
         throw new Error('Remote chrome hooks must be used within RemoteChromeProvider');
     }
     return context;
-}
-
-export function useNowPlayingLayoutPhase(): NowPlayingLayoutPhase {
-    return useRemoteChromeContext().layoutPhase;
-}
-
-export function useNowPlayingAnimating(): boolean {
-    return useRemoteChromeContext().animating;
 }
 
 interface RemoteChromeProviderProps {
@@ -68,15 +50,6 @@ export function RemoteChromeProvider({
 }: RemoteChromeProviderProps) {
     const navRef = useRef<HTMLElement | null>(null);
     const panelRef = useRef<HTMLDivElement | null>(null);
-    const [measureBarHeight, setMeasureBarHeight] = useState(showNowPlayingBar);
-    const [animating, setAnimating] = useState(false);
-
-    useEffect(() => {
-        if (showNowPlayingBar) {
-            setMeasureBarHeight(true);
-        }
-    }, [showNowPlayingBar]);
-
     useEffect(() => {
         const root = document.documentElement;
         root.dataset[REMOTE_CHROME_DATASET.attribute] = mode;
@@ -88,32 +61,19 @@ export function RemoteChromeProvider({
     useSyncRemoteChromeMeasurements(
         { navRef, panelRef },
         {
-            measureBarHeight,
             reserveContentInset: showNowPlayingBar,
             hasPlaying,
         },
     );
 
-    const onBarAnimationComplete = useCallback((open: boolean) => {
-        if (!open) {
-            setMeasureBarHeight(false);
-        }
-    }, []);
-
-    const layoutPhase = deriveLayoutPhase(showNowPlayingBar, measureBarHeight);
-
     const value = useMemo<RemoteChromeContextValue>(
         () => ({
-            layoutPhase,
-            animating,
             showNowPlayingBar,
             hasPlaying,
             navRef,
             panelRef,
-            onBarAnimatingChange: setAnimating,
-            onBarAnimationComplete,
         }),
-        [layoutPhase, animating, showNowPlayingBar, hasPlaying, onBarAnimationComplete],
+        [showNowPlayingBar, hasPlaying],
     );
 
     return <RemoteChromeContext.Provider value={value}>{children}</RemoteChromeContext.Provider>;

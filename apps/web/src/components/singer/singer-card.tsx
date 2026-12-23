@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Coffee, Dices, Pencil, SkipForward, Undo2 } from 'lucide-react';
-import { SINGER_COLORS, SINGER_EMOJIS, STAGE_NAME_MAX } from '@vkara/room';
+import { SINGER_COLORS, STAGE_NAME_MAX } from '@vkara/room';
+
+import { AvatarGrid, SingerAvatar } from '@/components/groove/avatars';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -51,17 +53,17 @@ export function SingerCard({ className, extra }: { className?: string; extra?: R
                 <button
                     type="button"
                     onClick={() => setEditing(true)}
-                    className="ahk-press flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl"
+                    className="ahk-press flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-2xl"
                     style={{ backgroundColor: `${look.color}26` }}
                     aria-label={t('edit')}
                 >
-                    {look.emoji}
+                    <SingerAvatar emoji={look.emoji} className="size-full rounded-full" />
                 </button>
                 <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold" style={{ color: look.color }}>
+                    <p className="truncate text-lg font-black tracking-tight text-foreground">
                         {name}
                     </p>
-                    <p className="text-xs text-muted-foreground">{status}</p>
+                    <p className="text-sm font-semibold text-primary">{status}</p>
                 </div>
                 <Button
                     type="button"
@@ -78,7 +80,7 @@ export function SingerCard({ className, extra }: { className?: string; extra?: R
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-9 flex-1"
+                    className="h-11 flex-1"
                     onClick={() =>
                         ensureConnectedAndSend({ type: 'setSingerPaused', paused: !paused })
                     }
@@ -90,7 +92,7 @@ export function SingerCard({ className, extra }: { className?: string; extra?: R
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-9 flex-1"
+                    className="h-11 flex-1"
                     disabled={!standing?.position || paused}
                     onClick={() => ensureConnectedAndSend({ type: 'skipMyTurn' })}
                 >
@@ -116,7 +118,9 @@ function SingerEditSheet({
     const locale = useCurrentLocale();
     const tProfile = useScopedI18n('profile');
     const { stageName, emoji, color, profile, setIdentity } = useSingerStore();
+    const chooseAvatar = useCallback((next: string) => setIdentity({ emoji: next }), [setIdentity]);
     const rename = useRenameStageName();
+    const titleRef = useRef<HTMLHeadingElement>(null);
     const [draft, setDraft] = useState(stageName);
     const [nameError, setNameError] = useState<string | null>(null);
     // A profile login or a rename elsewhere replaces the name while the sheet is open.
@@ -141,11 +145,20 @@ function SingerEditSheet({
             }}
         >
             <DialogContent
-                overlayClassName="z-[80]"
-                className="bottom-0 top-auto z-[80] max-h-[90dvh] max-w-lg translate-y-0 gap-5 overflow-y-auto rounded-t-3xl p-5 pb-safe-offset sm:bottom-4 sm:rounded-3xl"
+                overlayClassName="house-identity-shade z-[80]"
+                onOpenAutoFocus={(event) => {
+                    // Opening the picker should not also slide in the phone keyboard.
+                    if (titleRef.current && window.matchMedia('(pointer: coarse)').matches) {
+                        event.preventDefault();
+                        titleRef.current.focus({ preventScroll: true });
+                    }
+                }}
+                className="house-identity-sheet bottom-0 top-auto z-[80] max-h-[90dvh] max-w-lg translate-y-0 gap-5 overflow-y-auto rounded-t-3xl p-5 pb-safe-offset sm:bottom-4 sm:rounded-3xl"
             >
                 <div className="space-y-1 pr-8">
-                    <DialogTitle>{t('editTitle')}</DialogTitle>
+                    <DialogTitle ref={titleRef} tabIndex={-1} className="outline-none">
+                        {t('editTitle')}
+                    </DialogTitle>
                     <DialogDescription>{t('editHint')}</DialogDescription>
                 </div>
                 <div className="space-y-2">
@@ -189,27 +202,11 @@ function SingerEditSheet({
                         </p>
                     )}
                 </div>
-                <div className="space-y-2">
-                    <p className="text-sm font-medium">{t('emoji')}</p>
-                    <div className="grid grid-cols-6 gap-2">
-                        {SINGER_EMOJIS.map((option) => (
-                            <button
-                                key={option}
-                                type="button"
-                                onClick={() => setIdentity({ emoji: option })}
-                                className={cn(
-                                    'ahk-press flex h-11 items-center justify-center rounded-xl border text-xl',
-                                    option === emoji
-                                        ? 'border-primary bg-primary/15'
-                                        : 'border-border',
-                                )}
-                                aria-pressed={option === emoji}
-                            >
-                                {option}
-                            </button>
-                        ))}
-                    </div>
-                </div>
+                <AvatarGrid
+                    value={emoji}
+                    choose={chooseAvatar}
+                    label={locale === 'es' ? 'Tu personaje' : 'Your character'}
+                />
                 <div className="space-y-2">
                     <p className="text-sm font-medium">{t('color')}</p>
                     <div className="flex flex-wrap gap-2">

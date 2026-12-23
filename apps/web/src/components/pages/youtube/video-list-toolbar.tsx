@@ -17,7 +17,7 @@ export function VideoListToolbar({ leading, trailing, className }: VideoListTool
     return (
         <div
             className={cn(
-                'shrink-0 border-b bg-background/95 px-page-gutter pb-2.5 pt-safe-offset backdrop-blur supports-[backdrop-filter]:bg-background/80',
+                'shrink-0 border-b bg-background px-page-gutter pb-2.5 pt-safe-offset',
                 className,
             )}
         >

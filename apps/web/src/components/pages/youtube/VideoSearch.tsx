@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -39,7 +39,6 @@ export function VideoSearch() {
         nextToken,
         error,
         loadMoreFailed,
-        searchOverlayRequestId,
         performSearch,
         loadMore,
         retryLoadMore,
@@ -58,7 +57,6 @@ export function VideoSearch() {
             nextToken: state.nextToken,
             error: state.error,
             loadMoreFailed: state.loadMoreFailed,
-            searchOverlayRequestId: state.searchOverlayRequestId,
             performSearch: state.performSearch,
             loadMore: state.loadMore,
             retryLoadMore: state.retryLoadMore,
@@ -117,12 +115,6 @@ export function VideoSearch() {
         setSearchOverlayOpen(true);
     }, []);
 
-    useEffect(() => {
-        if (searchOverlayRequestId > 0) {
-            openSearchOverlay();
-        }
-    }, [searchOverlayRequestId, openSearchOverlay]);
-
     const handleClearResultsQuery = useCallback(() => {
         openSearchOverlay('');
     }, [openSearchOverlay]);
@@ -170,6 +162,11 @@ export function VideoSearch() {
             />
 
             <div className="sticky top-0 z-10 shrink-0 border-b bg-background">
+                {!showResults && (
+                    <h1 className="house-song-title">
+                        {locale === 'es' ? '¿Qué vas a cantar?' : 'What will you sing?'}
+                    </h1>
+                )}
                 {showResults ? (
                     <ResultsSearchHeader
                         query={searchQuery}
@@ -198,7 +195,7 @@ export function VideoSearch() {
                     </RemotePageGutter>
                 </RemoteScrollRoot>
             ) : showBrowseIdle ? (
-                <BrowseSuggestionsList className="min-h-0 flex-1" />
+                <BrowseSuggestionsList onSearch={openSearchOverlay} className="min-h-0 flex-1" />
             ) : (
                 <VideoList
                     videos={searchResults}

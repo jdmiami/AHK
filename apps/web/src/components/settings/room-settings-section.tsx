@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { QRCode } from 'react-qrcode-logo';
 import { Copy, Eye, EyeOff, Bot } from 'lucide-react';
 
@@ -47,12 +48,36 @@ import { selectRejoinPassword, useRoomRejoinSecretStore } from '@/store/roomRejo
 import { RoomLockControls } from '@/components/room/room-lock-controls';
 import { RoomParticipantsRow } from '@/components/room/room-participants-row';
 
+// Keep the invite's space stable and let the new screen paint before drawing
+// the QR canvas. Only a change of invite URL needs to regenerate it.
+const InviteCode = memo(function InviteCode({ url }: { url: string }) {
+    const [ready, setReady] = useState(false);
+    useEffect(() => {
+        let frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => setReady(true));
+        });
+        return () => cancelAnimationFrame(frame);
+    }, []);
+    return ready ? (
+        <QRCode value={url} size={180} qrStyle="dots" eyeRadius={5} quietZone={2} ecLevel="L" />
+    ) : (
+        <div aria-hidden className="size-[184px]" />
+    );
+});
+
 type RoomSettingsSectionProps = {
     isRemoteLayout: boolean;
 };
 
 export function RoomSettingsSection({ isRemoteLayout }: RoomSettingsSectionProps) {
-    const { wsId, room, setRoom, enterTvLobby } = useYouTubeStore();
+    const { wsId, room, setRoom, enterTvLobby } = useYouTubeStore(
+        useShallow(({ wsId, room, setRoom, enterTvLobby }) => ({
+            wsId,
+            room,
+            setRoom,
+            enterTvLobby,
+        })),
+    );
     const { ensureConnectedAndSend, connectionStatus } = useWebSocket();
     const { roomPassword, showPassword, setRoomPassword, setShowPassword } = useRoomSettingsStore();
     const {
@@ -81,9 +106,7 @@ export function RoomSettingsSection({ isRemoteLayout }: RoomSettingsSectionProps
         return me?.role === 'host' || room.hostDeviceId === myDeviceId;
     }, [room, myDeviceId]);
 
-    const storedRejoinPassword = useRoomRejoinSecretStore(
-        selectRejoinPassword(room?.id),
-    );
+    const storedRejoinPassword = useRoomRejoinSecretStore(selectRejoinPassword(room?.id));
     const sharePassword = room
         ? resolveRoomPasswordForShare(room.password, storedRejoinPassword ?? roomPassword)
         : roomPassword;
@@ -130,7 +153,8 @@ export function RoomSettingsSection({ isRemoteLayout }: RoomSettingsSectionProps
     }, [roomPassword, ensureConnectedAndSend, isRemoteLayout]);
 
     useEffect(() => {
-        const password = room?.password ?? useRoomRejoinSecretStore.getState().resolvePassword(room?.id);
+        const password =
+            room?.password ?? useRoomRejoinSecretStore.getState().resolvePassword(room?.id);
         if (password) {
             setRoomPassword(password);
         }
@@ -245,15 +269,7 @@ export function RoomSettingsSection({ isRemoteLayout }: RoomSettingsSectionProps
                 duration: 1800,
             });
         });
-    }, [
-        agentJoinToken,
-        agentJoinTokenPending,
-        isHost,
-        locale,
-        room?.id,
-        sharePassword,
-        tRoom,
-    ]);
+    }, [agentJoinToken, agentJoinTokenPending, isHost, locale, room?.id, sharePassword, tRoom]);
 
     return (
         <SettingsSection
@@ -284,7 +300,11 @@ export function RoomSettingsSection({ isRemoteLayout }: RoomSettingsSectionProps
                                         <Input
                                             id="room-password"
                                             type={showPassword ? 'text' : 'password'}
-                                            value={showPassword ? (storedRejoinPassword ?? '••••••') : '••••••'}
+                                            value={
+                                                showPassword
+                                                    ? (storedRejoinPassword ?? '••••••')
+                                                    : '••••••'
+                                            }
                                             className="pr-20"
                                             disabled
                                             readOnly
@@ -336,14 +356,7 @@ export function RoomSettingsSection({ isRemoteLayout }: RoomSettingsSectionProps
                         <SettingsSubheader>{tSections('invite')}</SettingsSubheader>
                         <SettingsBlock>
                             <div className="flex justify-center">
-                                <QRCode
-                                    value={shareableUrl}
-                                    size={180}
-                                    qrStyle="dots"
-                                    eyeRadius={5}
-                                    quietZone={2}
-                                    ecLevel="L"
-                                />
+                                <InviteCode url={shareableUrl} />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="shareable-url">{tRoom('shareableUrl')}</Label>
@@ -379,11 +392,7 @@ export function RoomSettingsSection({ isRemoteLayout }: RoomSettingsSectionProps
                                     variant="secondary"
                                     className="w-full gap-2"
                                     onClick={copyAgentInstructions}
-                                    disabled={
-                                        !sharePassword &&
-                                        isHost &&
-                                        agentJoinTokenPending
-                                    }
+                                    disabled={!sharePassword && isHost && agentJoinTokenPending}
                                 >
                                     <Bot className="h-4 w-4 shrink-0" aria-hidden />
                                     {tRoom('copyAgentInstructions')}
@@ -503,11 +512,7 @@ export function RoomSettingsSection({ isRemoteLayout }: RoomSettingsSectionProps
                                 {...roomSecretFieldProps}
                             />
                         </div>
-                        <Button
-                            onClick={() => joinRoom()}
-                            disabled={!canJoin}
-                            className="w-full"
-                        >
+                        <Button onClick={() => joinRoom()} disabled={!canJoin} className="w-full">
                             {tRoom('joinRoom')}
                         </Button>
                         <QRScanner onScan={joinFromScan} buttonClassName="w-full" />

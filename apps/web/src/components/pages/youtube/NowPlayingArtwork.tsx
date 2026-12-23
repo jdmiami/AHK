@@ -127,7 +127,7 @@ export function NowPlayingArtwork({
                         <span
                             className={cn(
                                 'absolute bottom-1 right-1 flex min-h-[18px] min-w-[22px] items-center justify-center rounded-md px-1 py-0.5',
-                                'border border-white/10 bg-black/70 backdrop-blur-sm',
+                                'border border-white/10 bg-black/80',
                             )}
                         >
                             <EqualizerBars tone={tone} />

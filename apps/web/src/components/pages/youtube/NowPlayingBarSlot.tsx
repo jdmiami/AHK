@@ -1,74 +1,39 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
-import { forwardRef, useCallback, type ReactNode } from 'react';
+import { forwardRef, type CSSProperties, type ReactNode } from 'react';
 
-import { nowPlayingBarTransitions, REMOTE_CHROME_Z_INDEX } from '@/lib/remote-chrome';
+import { NOW_PLAYING_BAR_MS, REMOTE_CHROME_Z_INDEX } from '@/lib/remote-chrome';
 import { cn } from '@/lib/utils';
-
-import { useNowPlayingAnimating } from './remote-chrome';
 
 interface NowPlayingBarSlotProps {
     open: boolean;
     children: ReactNode;
     className?: string;
-    onAnimatingChange?: (animating: boolean) => void;
-    /** Fired when a slide animation finishes; `open` is the target visibility. */
-    onAnimationComplete?: (open: boolean) => void;
 }
 
-const panelVariants = {
-    open: {
-        y: 0,
-        transition: nowPlayingBarTransitions.open,
-    },
-    closed: {
-        y: '100%',
-        transition: nowPlayingBarTransitions.close,
-    },
-} as const;
-
-/** Floating now-playing strip above bottom nav (transform-only slide). */
+/** Keep the strip mounted. CSS can reverse the slide without a React render per frame. */
 export const NowPlayingBarSlot = forwardRef<HTMLDivElement, NowPlayingBarSlotProps>(
-    function NowPlayingBarSlot(
-        { open, children, className, onAnimatingChange, onAnimationComplete },
-        ref,
-    ) {
-        const reduceMotion = useReducedMotion();
-        const animating = useNowPlayingAnimating();
-
-        const handleAnimationStart = useCallback(() => {
-            onAnimatingChange?.(true);
-        }, [onAnimatingChange]);
-
-        const handleAnimationComplete = useCallback(() => {
-            onAnimatingChange?.(false);
-            onAnimationComplete?.(open);
-        }, [onAnimatingChange, onAnimationComplete, open]);
-
+    function NowPlayingBarSlot({ open, children, className }, ref) {
         return (
             <div
-                className={cn('pointer-events-none absolute bottom-full left-0 right-0', className)}
+                className={cn(
+                    'pointer-events-none absolute bottom-full left-0 right-0 overflow-hidden [contain:layout_style_paint]',
+                    className,
+                )}
                 style={{ zIndex: REMOTE_CHROME_Z_INDEX.nowPlayingBar }}
-                aria-hidden={!open}
+                inert={!open}
             >
-                <div className="overflow-hidden [contain:layout_style_paint]">
-                    <motion.div
-                        ref={ref}
-                        initial={false}
-                        animate={open ? 'open' : 'closed'}
-                        variants={panelVariants}
-                        transition={reduceMotion ? { duration: 0 } : undefined}
-                        onAnimationStart={handleAnimationStart}
-                        onAnimationComplete={handleAnimationComplete}
-                        style={{ transform: 'translateZ(0)' }}
-                        className={cn(
-                            open ? 'pointer-events-auto' : 'pointer-events-none',
-                            animating && 'will-change-transform',
-                        )}
-                    >
-                        {children}
-                    </motion.div>
+                <div
+                    ref={ref}
+                    aria-hidden={!open}
+                    style={
+                        {
+                            '--bar-slide': NOW_PLAYING_BAR_MS[open ? 'open' : 'close'] + 'ms',
+                        } as CSSProperties
+                    }
+                    className={cn('remote-player-strip', open && 'pointer-events-auto')}
+                >
+                    {children}
                 </div>
             </div>
         );

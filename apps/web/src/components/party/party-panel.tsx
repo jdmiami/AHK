@@ -12,6 +12,7 @@ import { useMySinger } from '@/hooks/use-singer';
 import { useRoomLineup } from '@/hooks/use-room-lineup';
 import { REMOTE_CHROME_CSS_VARS } from '@/lib/remote-chrome';
 import { cn } from '@/lib/utils';
+import { SingerAvatar } from '@/components/groove/avatars';
 import { RACE } from '@/lib/cheer-race';
 import { useSingerStore } from '@/store/singerStore';
 import { useScopedI18n } from '@/locales/client';
@@ -91,7 +92,7 @@ function CheerPad() {
                         key={emoji}
                         type="button"
                         onClick={() => cheer(emoji)}
-                        className="ahk-press flex h-14 items-center justify-center rounded-2xl border bg-background/60 text-3xl"
+                        className="house-reaction ahk-press flex h-14 items-center justify-center rounded-2xl border bg-background/60 text-3xl"
                         aria-label={t('sendCheer', { emoji })}
                     >
                         {emoji}
@@ -201,9 +202,15 @@ function PartyChat() {
                                 >
                                     <p
                                         className="mb-0.5 flex items-center gap-1 text-[11px] font-semibold"
-                                        style={{ color: line.color }}
+                                        style={{
+                                            borderInlineStart: `3px solid ${line.color}`,
+                                            paddingInlineStart: 6,
+                                        }}
                                     >
-                                        <span aria-hidden>{line.emoji}</span>
+                                        <SingerAvatar
+                                            emoji={line.emoji}
+                                            className="size-6 rounded-full"
+                                        />
                                         {mine ? t('you') : line.name}
                                         <time
                                             className="ml-1 font-normal text-muted-foreground"

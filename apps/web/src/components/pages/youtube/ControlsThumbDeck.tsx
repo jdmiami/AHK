@@ -32,11 +32,10 @@ type ControlsThumbDeckProps = {
 
 export function ControlsThumbDeck({ className, tickEnabled = true }: ControlsThumbDeckProps) {
     const t = useScopedI18n('youtubePage');
-    const { room } = useYouTubeStore();
     const displayTime = usePlaybackDisplayTime({ enabled: tickEnabled });
     const { handleSeekToSeconds, handleTikTokPhotoNavigate } = usePlayerAction();
 
-    const playing = room?.playingNow;
+    const playing = useYouTubeStore((s) => s.room?.playingNow);
     const tSinger = useScopedI18n('singer');
     const { canControl, singerFor } = useMySinger();
     const singingNow = singerFor(playing?.singerId);
@@ -62,7 +61,7 @@ export function ControlsThumbDeck({ className, tickEnabled = true }: ControlsThu
         >
             <div className="mx-auto flex w-full max-w-md flex-col gap-3 short-viewport:gap-2.5 min-[400px]:gap-4">
                 <div className="space-y-0.5 px-0.5 text-center">
-                    <h2 className="line-clamp-2 break-words text-base font-semibold leading-snug">
+                    <h2 className="line-clamp-2 break-words text-2xl font-black leading-tight tracking-tight">
                         {playing.title}
                     </h2>
                     <VideoChannels

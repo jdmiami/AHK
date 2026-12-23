@@ -137,6 +137,23 @@ html[data-vkara-remote-chrome='full'] {
         transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.connection-status-toast[data-visible='false'] * {
+    animation: none;
+}
+
+.remote-player-strip {
+    transform: translate3d(0, 0, 0);
+}
+.remote-player-strip[aria-hidden='true'] {
+    transform: translate3d(0, 100%, 0);
+    pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .remote-player-strip {
+        transition: transform var(--bar-slide) cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+}
+
 .connection-status-toast[data-visible='true'] {
     opacity: 1;
     transform: translateY(0);
@@ -260,106 +277,78 @@ body {
 }
 
 /*
- * AHK "Paper Cutout" palette: a kids' craft-table TV show. Kraft paper surfaces, construction
- * paper accents (tomato, blue, mustard, green), ink text. Light = kraft paper, dark = navy
- * construction paper for dim rooms. Accent text pairs are checked for WCAG AA.
- * The --neon-* and --ahk-glow-* names are kept so existing components pick up the new look;
- * glows become offset paper shadows.
+ * House Groove. Controls use primary. Paper tokens are shared with TV and legacy overlays.
  */
 @layer base {
     :root {
-        --paper-tomato: 10 65% 48%;
-        --paper-blue: 209 52% 39%;
-        --paper-mustard: 44 89% 61%;
-        --paper-green: 108 31% 45%;
-        --paper-cream: 42 100% 95%;
-        --paper-ink: 34 8% 16%;
-        --paper-shadow-rgb: 60, 40, 20;
-        --background: 39 46% 84%;
-        --foreground: 34 8% 16%;
-        --card: 42 100% 95%;
-        --card-foreground: 34 8% 16%;
-        --popover: 42 100% 95%;
-        --popover-foreground: 34 8% 16%;
-        --primary: 10 65% 48%;
+        --font-paper-body: Groove;
+        --font-paper-display: Groove;
+        --paper-tomato: 10 79% 54%;
+        --paper-blue: 238 86% 44%;
+        --paper-mustard: 75 98% 50%;
+        --paper-green: 79 80% 40%;
+        --paper-cream: 72 83% 95%;
+        --paper-ink: 80 20% 4%;
+        --paper-shadow-rgb: 32, 49, 10;
+        --background: 76 90% 88%;
+        --foreground: var(--paper-ink);
+        --card: 76 94% 96%;
+        --popover: var(--card);
+        --primary: 238 86% 44%;
         --primary-foreground: 0 0% 100%;
-        --primary-rgb: 201, 69, 43;
-        --secondary: 39 44% 78%;
-        --secondary-foreground: 34 8% 16%;
-        --muted: 39 44% 80%;
-        --muted-foreground: 35 18% 33%;
-        --accent: 44 80% 82%;
-        --accent-foreground: 34 8% 16%;
-        --destructive: 0 62% 42%;
+        --primary-rgb: 16, 22, 207;
+        --secondary: 75 78% 78%;
+        --muted: 75 56% 82%;
+        --muted-foreground: 76 15% 28%;
+        --accent: 75 95% 73%;
+        --destructive: 350 78% 37%;
         --destructive-foreground: 0 0% 100%;
-        --border: 38 35% 67%;
-        --input: 38 35% 67%;
-        --ring: 209 52% 39%;
-        --neon-pink: 10 65% 48%;
-        --neon-cyan: 209 52% 39%;
-        --neon-violet: 108 31% 40%;
-        --ahk-glow-primary: 3px 4px 0 rgba(60, 40, 20, 0.28);
-        --ahk-glow-secondary: 3px 4px 0 rgba(60, 40, 20, 0.22);
-        --ahk-glow-drop: 2px 3px 0 rgba(60, 40, 20, 0.3);
-        --ahk-glow-text: 2px 2px 0 rgba(60, 40, 20, 0.18);
-        --chart-1: 10 65% 48%;
-        --chart-2: 209 52% 39%;
-        --chart-3: 44 89% 50%;
-        --chart-4: 108 31% 45%;
-        --chart-5: 34 8% 30%;
-        --radius: 0.6rem;
-        /* Paper fibre texture laid over flat surfaces. */
-        --paper-fibre: repeating-linear-gradient(
-            12deg,
-            rgba(120, 90, 50, 0.05) 0 2px,
-            transparent 2px 7px
-        );
+        --border: 76 29% 66%;
+        --input: 75 15% 45%;
+        --neon-cyan: 228 74% 41%;
+        --neon-violet: 266 75% 42%;
+        --radius: 1rem;
+        --paper-fibre: url('/groove/paper.webp');
     }
-    .dark {
-        --paper-tomato: 11 85% 62%;
-        --paper-blue: 208 60% 62%;
-        --paper-mustard: 44 89% 61%;
-        --paper-green: 108 40% 58%;
-        --paper-cream: 42 59% 91%;
-        --paper-ink: 223 26% 16%;
-        --paper-shadow-rgb: 0, 0, 0;
-        --background: 223 26% 16%;
-        --foreground: 42 59% 91%;
-        --card: 222 24% 22%;
-        --card-foreground: 42 59% 91%;
-        --popover: 222 24% 22%;
-        --popover-foreground: 42 59% 91%;
-        --primary: 11 85% 62%;
-        --primary-foreground: 223 26% 12%;
-        --primary-rgb: 240, 105, 74;
-        --secondary: 222 24% 27%;
-        --secondary-foreground: 42 59% 91%;
-        --muted: 222 24% 25%;
-        --muted-foreground: 41 14% 66%;
-        --accent: 222 24% 30%;
-        --accent-foreground: 42 59% 91%;
-        --destructive: 0 80% 66%;
-        --destructive-foreground: 223 26% 12%;
-        --border: 222 23% 33%;
-        --input: 222 23% 33%;
-        --ring: 44 89% 61%;
-        --neon-pink: 11 85% 62%;
-        --neon-cyan: 208 60% 62%;
-        --neon-violet: 108 40% 58%;
-        --ahk-glow-primary: 3px 4px 0 rgba(0, 0, 0, 0.4);
-        --ahk-glow-secondary: 3px 4px 0 rgba(0, 0, 0, 0.35);
-        --ahk-glow-drop: 2px 3px 0 rgba(0, 0, 0, 0.45);
-        --ahk-glow-text: 2px 2px 0 rgba(0, 0, 0, 0.35);
-        --chart-1: 11 85% 62%;
-        --chart-2: 208 60% 62%;
-        --chart-3: 44 89% 61%;
-        --chart-4: 108 40% 58%;
-        --chart-5: 42 59% 80%;
-        --paper-fibre: repeating-linear-gradient(
-            12deg,
-            rgba(255, 255, 255, 0.025) 0 2px,
-            transparent 2px 7px
-        );
+
+    .dark, [data-tv-route] {
+        --background: 235 48% 10%;
+        --foreground: 75 86% 93%;
+        --card: 235 42% 16%;
+        --popover: var(--card);
+        --primary: 75 94% 64%;
+        --primary-foreground: 235 50% 9%;
+        --primary-rgb: 205, 249, 77;
+        --secondary: 235 39% 25%;
+        --muted: 234 36% 21%;
+        --muted-foreground: 232 22% 78%;
+        --accent: 236 44% 30%;
+        --destructive: 352 97% 75%;
+        --destructive-foreground: 235 50% 9%;
+        --border: 236 28% 34%;
+        --input: 236 26% 51%;
+        --neon-cyan: 224 100% 81%;
+        --neon-violet: 274 97% 81%;
+        --paper-shadow-rgb: 0, 0, 20;
+        --paper-fibre: radial-gradient(ellipse at 80% 0%, #28278355, transparent 68%);
+    }
+
+    :root, .dark, [data-tv-route] {
+        --card-foreground: var(--foreground);
+        --popover-foreground: var(--foreground);
+        --secondary-foreground: var(--foreground);
+        --accent-foreground: var(--foreground);
+        --neon-pink: var(--primary);
+        --ring: var(--primary);
+        --chart-1: var(--primary);
+        --chart-2: var(--neon-cyan);
+        --chart-3: var(--paper-tomato);
+        --chart-4: var(--paper-green);
+        --chart-5: var(--foreground);
+        --ahk-glow-primary: 0 4px 12px rgba(var(--primary-rgb), .14);
+        --ahk-glow-secondary: 0 3px 9px rgba(var(--paper-shadow-rgb), .09);
+        --ahk-glow-drop: 0 3px 6px rgba(var(--paper-shadow-rgb), .16);
+        --ahk-glow-text: none;
     }
 }
 
@@ -565,8 +554,13 @@ body {
  * .paper-tape     strip of masking tape across the top edge
  * .paper-scribble crayon underline under display text
  * ────────────────────────────────────────────────────────────────────────── */
+.font-display {
+    font-weight: 900;
+    letter-spacing: -.046em;
+}
+button.paper-wobble, .paper-wobble[role=button] {border-radius:999px}
 .paper-wobble {
-    border-radius: 18px 12px 20px 10px / 12px 20px 10px 18px;
+    border-radius: 1.4rem;
 }
 .paper-torn {
     clip-path: polygon(
@@ -590,8 +584,7 @@ body {
 }
 .paper-sheet {
     background-color: hsl(var(--card));
-    background-image: var(--paper-fibre);
-    box-shadow: 3px 5px 0 rgba(var(--paper-shadow-rgb), 0.2);
+    box-shadow: var(--ahk-glow-secondary);
 }
 .paper-tape {
     position: relative;
@@ -610,7 +603,7 @@ body {
     z-index: 1;
 }
 .paper-scribble {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 40 2, 80 9, 120 5 S 190 3, 208 6' fill='none' stroke='%23E85D3F' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-image: url('/groove/swash.webp');
     background-repeat: no-repeat;
     background-position: 0 100%;
     background-size: 100% 0.4em;
@@ -1015,11 +1008,30 @@ body {
 }
 .ahk-stage-area[data-qr='true'],
 .ahk-stage-rail[data-qr='true'] {
-    /* Both boxes use the same boundary, including on the frame expansion starts. */
+    /* The frame controls the shared boundary. */
     transition: none;
 }
 .ahk-stage-rail[data-qr='true'] {
     z-index: 25;
+}
+@property --ahk-qr-progress {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+.ahk-tv-frame {
+    --ahk-qr-progress: 0;
+}
+.ahk-tv-frame[data-qr-expanded='true'] {
+    --ahk-qr-progress: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .ahk-tv-frame {
+        transition: --ahk-qr-progress 320ms var(--ahk-ease-out);
+    }
+    .ahk-stage-rail[data-qr='true'] .ahk-playback-qr {
+        transition: max-width 320ms var(--ahk-ease-out);
+    }
 }
 @media (prefers-reduced-motion: reduce) {
     .ahk-playback-dock { transition: none; }

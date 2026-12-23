@@ -13,6 +13,7 @@ import { type CaptionTrack, DEFAULT_CAPTION_LANGUAGE } from '@vkara/youtube';
 import { needsPlaybackSeekCorrection } from '@vkara/room';
 import { isTikTokPhotoPost, isVideoLive } from '@vkara/tiktok';
 import { useCurrentLocale } from '@/locales/client';
+import { useStageRailStore } from '@/store/stageRailStore';
 import { useCountdownStore } from '@/store/countdownTimersStore';
 import { useTikTokHiddenPlayGuard } from '@/hooks/use-tiktok-hidden-play-guard';
 import { useTikTokPhotoIndexSync } from '@/hooks/use-tiktok-photo-index-sync';
@@ -103,6 +104,7 @@ function TvPlayerHostInner({ onOpenSettingsAction }: TvPlayerHostProps) {
 
     const isTvIdle = Boolean(roomId && !playingNow);
     const playingNowId = playingNow?.id;
+    const qrExpanded = useStageRailStore((s) => s.qrExpanded);
     const isTikTokNow = isTikTokPlayback({ video: playingNow });
 
     useEffect(() => {
@@ -368,7 +370,10 @@ function TvPlayerHostInner({ onOpenSettingsAction }: TvPlayerHostProps) {
     );
 
     return (
-        <div className="tv-fill bg-background bg-[image:var(--paper-fibre)]">
+        <div
+            className="tv-fill ahk-tv-frame bg-background bg-[image:var(--paper-fibre)]"
+            data-qr-expanded={qrExpanded}
+        >
             <TvStageArea>
                 {playingNowId ? (
                     <PlayerEmbedSurfaceMemo

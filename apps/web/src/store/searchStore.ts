@@ -36,7 +36,6 @@ interface SearchState {
     tiktokSearchId: string | null;
     error: string | null;
     loadMoreFailed: boolean;
-    searchOverlayRequestId: number;
 
     setSearchQuery: (query: string) => void;
     performSearch: (query: string, token?: string | null) => Promise<void>;
@@ -45,7 +44,6 @@ interface SearchState {
     refreshSearch: () => Promise<void>;
     fetchSuggestions: (query: string) => Promise<void>;
     clearSuggestions: () => void;
-    requestSearchOverlay: () => void;
     /** Drop in-memory results when falling back from TikTok (experiments off or provider switch). */
     clearSearchResultsForProviderSwitch: () => void;
 }
@@ -68,7 +66,6 @@ export const useSearchStore = create<SearchState>()((set, get) => ({
     tiktokSearchId: null,
     error: null,
     loadMoreFailed: false,
-    searchOverlayRequestId: 0,
 
     setSearchQuery: (query) => set({ searchQuery: query }),
 
@@ -263,9 +260,6 @@ export const useSearchStore = create<SearchState>()((set, get) => ({
             }
         }
     },
-
-    requestSearchOverlay: () =>
-        set((state) => ({ searchOverlayRequestId: state.searchOverlayRequestId + 1 })),
 
     clearSearchResultsForProviderSwitch: () => {
         searchAbort?.abort();

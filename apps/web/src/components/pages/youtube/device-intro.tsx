@@ -1,4 +1,5 @@
 'use client';
+import { Vinyl } from '@/components/groove/vinyl';
 
 import { useRouter } from 'next/navigation';
 import { MonitorPlay, Smartphone } from 'lucide-react';
@@ -81,14 +82,17 @@ export function DeviceIntro() {
     };
 
     return (
-        <div className="relative min-h-dvh-screen overflow-y-auto overflow-x-hidden bg-background">
+        <div className="house-intro relative min-h-dvh-screen overflow-y-auto overflow-x-hidden bg-background">
             <div className="ahk-ambient" aria-hidden />
             <div className="relative z-[1] mx-auto flex w-full max-w-md flex-col px-4 pb-safe-offset pt-safe-offset sm:max-w-lg sm:px-6">
                 <div className="mb-6 flex justify-end">
                     <LanguageSwitcher />
                 </div>
 
-                <BrandLockup className="mb-8" animated />
+                <BrandLockup className="mb-5" animated />
+                <div className="house-band" aria-hidden>
+                    <Vinyl />
+                </div>
 
                 <header className="ahk-enter mb-6 space-y-2 text-center" style={stagger(3)}>
                     <h1 className="font-display text-4xl leading-none text-foreground sm:text-5xl">

@@ -40,7 +40,7 @@ export function ConnectionStatusToast({ className }: ConnectionStatusToastProps)
                 aria-live="polite"
                 data-visible={visible ? 'true' : 'false'}
                 className={cn(
-                    'connection-status-toast inline-flex max-w-[min(100%,24rem)] items-center gap-2.5 rounded-lg border px-3.5 py-2 text-xs font-medium tabular-nums shadow-[0_4px_24px_rgb(0_0_0_0.28)] backdrop-blur-sm',
+                    'connection-status-toast inline-flex max-w-[min(100%,24rem)] items-center gap-2.5 rounded-lg border px-3.5 py-2 text-xs font-medium tabular-nums shadow-[0_4px_24px_rgb(0_0_0_0.28)]',
                     isConnecting
                         ? 'border-zinc-600/50 bg-zinc-900/88 text-zinc-100'
                         : 'border-zinc-700/60 bg-zinc-950/92 text-zinc-200',

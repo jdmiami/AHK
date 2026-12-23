@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<polygon
+                points="20,34 140,8 270,26 390,6 500,30 488,180 506,330 490,494 360,476 230,504 110,480 14,496 30,340 8,190"
+                fill="#E85D3F"
+            />
+            <g
+                fill="none"
+                stroke="#FFF8E8"
+                stroke-width="48"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+            >
+                <path pathLength="1" d="M62 366 L118 150 L174 366 M86 292 L150 292" />
+                <path pathLength="1" d="M226 146 V366 M318 146 V366 M226 256 H318" />
+                <path pathLength="1" d="M372 146 V366 M450 150 L372 262 L450 366" />
+            </g>
+        </svg>

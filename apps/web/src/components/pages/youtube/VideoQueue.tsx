@@ -21,7 +21,8 @@ import { VideoListToolbar } from './video-list-toolbar';
 import { VideoListEmptyState } from './video-list-empty-state';
 
 export function VideoQueue() {
-    const { room, setCurrentTab } = useYouTubeStore();
+    const videos = useYouTubeStore((s) => s.room?.videoQueue);
+    const setCurrentTab = useYouTubeStore((s) => s.setCurrentTab);
     const {
         handleRemoveVideoFromQueue,
         handleMoveVideoToTop,
@@ -88,7 +89,7 @@ export function VideoQueue() {
                                 onConfirm={() => setImportPlaylistPanelOpen(true)}
                             />
                         ) : null}
-                        {(room?.videoQueue?.length || 0) > 2 && (isController || !rotationOn) ? (
+                        {(videos?.length || 0) > 2 && (isController || !rotationOn) ? (
                             <TooltipButton
                                 tooltipContent={t('shuffle')}
                                 buttonText={t('shuffle')}
@@ -99,7 +100,7 @@ export function VideoQueue() {
                     </>
                 }
                 trailing={
-                    (room?.videoQueue?.length || 0) > 0 && (isController || !rotationOn) ? (
+                    (videos?.length || 0) > 0 && (isController || !rotationOn) ? (
                         <TooltipButton
                             tooltipContent={t('clearQueue')}
                             buttonText={t('clearQueue')}
@@ -113,7 +114,7 @@ export function VideoQueue() {
                 }
             />
             <VideoList
-                videos={room?.videoQueue || []}
+                videos={videos || []}
                 emptyState={
                     <div className="flex w-full flex-col items-center">
                         <VideoListEmptyState

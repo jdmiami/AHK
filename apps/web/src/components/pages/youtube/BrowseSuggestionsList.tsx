@@ -11,7 +11,6 @@ import { useBrowseFeed } from '@/hooks/use-browse-feed';
 import { isTikTokProviderActive } from '@/lib/video-provider';
 import { useShowCuratedStarters } from '@/hooks/use-curated-starter-visibility';
 import { usePersonalizationStore } from '@/store/personalizationStore';
-import { useSearchStore } from '@/store/searchStore';
 import { useYouTubeStore } from '@/store/youtubeStore';
 import type { YouTubeVideo } from '@vkara/youtube';
 import { VideoSkeletonListForViewport } from '@/components/video-skeleton';
@@ -26,13 +25,13 @@ import { useVideoSearchListActions } from './use-video-search-list-actions';
 const EMPTY_HISTORY_QUEUE: YouTubeVideo[] = [];
 
 type BrowseSuggestionsListProps = {
+    onSearch: () => void;
     className?: string;
 };
 
-export function BrowseSuggestionsList({ className }: BrowseSuggestionsListProps) {
+export function BrowseSuggestionsList({ className, onSearch }: BrowseSuggestionsListProps) {
     const t = useScopedI18n('videoSearch');
     const renderActions = useVideoSearchListActions();
-    const requestSearchOverlay = useSearchStore((state) => state.requestSearchOverlay);
     const { searchHistory, channelScores, recentVideos } = usePersonalizationStore(
         useShallow((state) => ({
             searchHistory: state.searchHistory,
@@ -41,7 +40,9 @@ export function BrowseSuggestionsList({ className }: BrowseSuggestionsListProps)
         })),
     );
     const playingNow = useYouTubeStore((state) => state.room?.playingNow ?? null);
-    const historyQueue = useYouTubeStore((state) => state.room?.historyQueue ?? EMPTY_HISTORY_QUEUE);
+    const historyQueue = useYouTubeStore(
+        (state) => state.room?.historyQueue ?? EMPTY_HISTORY_QUEUE,
+    );
 
     const profile = useMemo(
         () => ({
@@ -96,7 +97,7 @@ export function BrowseSuggestionsList({ className }: BrowseSuggestionsListProps)
                                 {
                                     label: t('browseEmptyCta'),
                                     icon: <Search />,
-                                    onClick: requestSearchOverlay,
+                                    onClick: () => onSearch(),
                                 },
                             ]}
                             density="compact"
@@ -120,7 +121,7 @@ export function BrowseSuggestionsList({ className }: BrowseSuggestionsListProps)
                             {
                                 label: t('browseEmptyCta'),
                                 icon: <Search />,
-                                onClick: requestSearchOverlay,
+                                onClick: () => onSearch(),
                             },
                         ]}
                         density="compact"
@@ -153,7 +154,7 @@ export function BrowseSuggestionsList({ className }: BrowseSuggestionsListProps)
                             {
                                 label: t('browseEmptyCta'),
                                 icon: <Search />,
-                                onClick: requestSearchOverlay,
+                                onClick: () => onSearch(),
                             },
                         ]}
                     />

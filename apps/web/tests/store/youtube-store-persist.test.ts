@@ -84,6 +84,24 @@ describe('youtubeStore persist partialize', () => {
         vi.unstubAllGlobals();
     });
 
+    it('opens the stage for a new phone room but preserves the task when reconnecting', () => {
+        const { room, handleServerMessage, setCurrentTab } = useYouTubeStore.getState();
+        if (!room) throw new Error('Missing fixture');
+        const join = {
+            type: 'roomJoined' as const,
+            room: { ...room, id: '1234' },
+            yourId: 'guest',
+        };
+        const translate = vi.fn() as unknown as Parameters<typeof handleServerMessage>[1];
+        handleServerMessage(join, translate);
+        expect(useYouTubeStore.getState().currentTab).toBe('room');
+        setCurrentTab('queue');
+        handleServerMessage(join, translate);
+        expect(useYouTubeStore.getState().currentTab).toBe('queue');
+        handleServerMessage({ ...join, room }, translate, { isTvLayout: true });
+        expect(useYouTubeStore.getState().currentTab).toBe('queue');
+    });
+
     it('persists room id and omits hot playback fields', () => {
         const persistApi = (
             useYouTubeStore as unknown as {

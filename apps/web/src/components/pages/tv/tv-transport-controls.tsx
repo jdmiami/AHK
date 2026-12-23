@@ -2,20 +2,19 @@
 
 import { Pause, Play, RotateCcw, SkipForward, Settings, QrCode } from 'lucide-react';
 import { FocusContext, useFocusable } from '@noriginmedia/norigin-spatial-navigation-react';
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { useScopedI18n } from '@/locales/client';
 import { usePlayerAction } from '@/hooks/use-player-action';
 import { useStageRailStore } from '@/store/stageRailStore';
 import { useYouTubeStore } from '@/store/youtubeStore';
-import { seedTvFocus, TV_FOCUS_KEYS } from '@/lib/tv-spatial-nav';
+import { TV_FOCUS_KEYS } from '@/lib/tv-spatial-nav';
 import { tvTransportButton, tvTransportIconClass } from '@/lib/tv-focus-styles';
 
 import { TvFocusable } from './tv-focusable';
 
 type TvTransportControlsProps = {
     visible: boolean;
-    settingsOpen: boolean;
     onRevealAction: () => void;
     onQueueFocusAction: () => void;
     onOpenSettingsAction: () => void;
@@ -69,7 +68,6 @@ function TransportControl({
 
 export function TvTransportControls({
     visible,
-    settingsOpen,
     onRevealAction,
     onQueueFocusAction,
     onOpenSettingsAction,
@@ -85,7 +83,7 @@ export function TvTransportControls({
     const { handlePlayerPlay, handlePlayerPause, handleReplayVideo, handlePlayNextVideo } =
         usePlayerAction();
 
-    const { ref, focusKey, focusSelf } = useFocusable({
+    const { ref, focusKey } = useFocusable({
         focusKey: TV_FOCUS_KEYS.controlBar,
         trackChildren: true,
         preferredChildFocusKey: TV_FOCUS_KEYS.ctrlPlayPause,
@@ -99,13 +97,6 @@ export function TvTransportControls({
 
     const queueDown = (direction: string) =>
         direction === 'down' ? focusQueueFromControls() : true;
-
-    useEffect(() => {
-        if (visible && !settingsOpen) {
-            focusSelf();
-            seedTvFocus(TV_FOCUS_KEYS.ctrlPlayPause);
-        }
-    }, [visible, settingsOpen, focusSelf]);
 
     const playPauseLabel = roomIsPlaying ? t('pause') : t('play');
     const transportDisabled = !hasPlaying || !visible;
@@ -123,7 +114,7 @@ export function TvTransportControls({
                         <TransportControl
                             focusKey="TV_CTRL_QR"
                             label={expanded ? tPage('reduceQr') : tPage('expandQr')}
-                            disabled={!visible || settingsOpen}
+                            disabled={!visible}
                             variant="secondary"
                             onRevealAction={onRevealAction}
                             onArrowPress={queueDown}
@@ -198,7 +189,7 @@ export function TvTransportControls({
                     <TransportControl
                         focusKey={TV_FOCUS_KEYS.ctrlSettings}
                         label={t('settings')}
-                        disabled={!visible || settingsOpen}
+                        disabled={!visible}
                         variant="secondary"
                         onRevealAction={onRevealAction}
                         onArrowPress={queueDown}

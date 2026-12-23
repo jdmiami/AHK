@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { SingerAvatar } from '@/components/groove/avatars';
 import { Plus, Star } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -50,12 +51,18 @@ export function ProfileSheet({
                         className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-3xl"
                         style={{ backgroundColor: `${data?.profile.color ?? '#FF2DAA'}26` }}
                     >
-                        {data?.profile.emoji ?? '🎤'}
+                        <SingerAvatar
+                            emoji={data?.profile.emoji ?? '🎤'}
+                            className="size-full rounded-full"
+                        />
                     </span>
                     <div className="min-w-0">
                         <DialogTitle
                             className="truncate"
-                            style={{ color: data?.profile.color ?? undefined }}
+                            style={{
+                                borderInlineStart: `4px solid ${data?.profile.color ?? 'currentColor'}`,
+                                paddingInlineStart: 8,
+                            }}
                         >
                             {data?.profile.stageName ?? '…'}
                         </DialogTitle>

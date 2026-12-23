@@ -1,4 +1,5 @@
 'use client';
+import { Vinyl } from '@/components/groove/vinyl';
 
 import { getVideoThumbnailSrcSet, getVideoThumbnailUrl, isVideoLive } from '@vkara/tiktok';
 import { useScopedI18n } from '@/locales/client';
@@ -14,9 +15,8 @@ interface ControlsNowPlayingMetaProps {
 /** Artwork stage — grows to fill space above the bottom control dock (Spotify / YT Music pattern). */
 export function ControlsNowPlayingMeta({ className }: ControlsNowPlayingMetaProps) {
     const t = useScopedI18n('youtubePage');
-    const { room } = useYouTubeStore();
 
-    const playing = room?.playingNow;
+    const playing = useYouTubeStore((s) => s.room?.playingNow);
     if (!playing) {
         return null;
     }
@@ -28,7 +28,8 @@ export function ControlsNowPlayingMeta({ className }: ControlsNowPlayingMetaProp
             className={cn('relative z-10 flex min-h-0 w-full flex-col', className)}
             aria-label={t('nowPlaying')}
         >
-            <div className="flex min-h-0 flex-1 items-center justify-center px-1 py-2 short-viewport:py-1">
+            <div className="house-sleeve flex min-h-0 flex-1 items-center justify-center px-1 py-2 short-viewport:py-1">
+                <Vinyl />
                 <ControlsStageThumbnail
                     src={getVideoThumbnailUrl({ video: playing, size: 'large' })}
                     videoId={playing.id}

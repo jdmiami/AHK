@@ -1,4 +1,5 @@
 'use client';
+import { Vinyl } from '@/components/groove/vinyl';
 
 import { QRCode } from 'react-qrcode-logo';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -18,7 +19,7 @@ const IDLE_QR_SIZE_LG = 328;
 const IDLE_QR_SIZE_COMPACT = 185;
 const CORNER_QR_SIZE = 72;
 /** Step numbers are cut from different coloured paper. */
-const STEP_PAPER = ['bg-paper-tomato', 'bg-paper-blue', 'bg-paper-mustard'] as const;
+const STEP_PAPER = ['bg-paper-tomato', 'bg-paper-blue text-white', 'bg-paper-mustard'] as const;
 
 type TvPlayerQrZoneProps = {
     roomId: string;
@@ -100,9 +101,7 @@ export function TvPlayerQrZone({
             {...(staticLayout ? {} : { layoutId: 'tv-player-qr-shell' })}
             className={cn(
                 'shrink-0',
-                isIdle
-                    ? 'paper-tape -rotate-2 bg-white p-3 shadow-[6px_8px_0_rgb(0_0_0_/_0.35)] sm:p-4'
-                    : 'rounded-lg',
+                isIdle ? 'rounded-3xl bg-white p-3 shadow-xl sm:p-4' : 'rounded-lg',
             )}
         >
             {showQR ? (
@@ -148,7 +147,7 @@ export function TvPlayerQrZone({
             {...shellMotionProps}
             {...(staticLayout ? {} : { layoutId: 'tv-player-room-label' })}
             className={cn(
-                'paper-torn mt-5 rotate-1 bg-paper-mustard px-5 py-1 text-center font-display tabular-nums text-paper-ink',
+                'rounded-full mt-5 bg-paper-mustard px-5 py-1 text-center font-display tabular-nums text-paper-ink',
                 compact ? 'text-3xl' : 'text-4xl sm:text-5xl',
             )}
         >
@@ -226,7 +225,7 @@ export function TvPlayerQrZone({
                     <li key={step} className="flex items-start gap-3 sm:gap-4">
                         <span
                             className={cn(
-                                'paper-torn flex h-9 w-9 shrink-0 items-center justify-center font-display text-xl text-paper-ink',
+                                'rounded-full flex h-9 w-9 shrink-0 items-center justify-center font-display text-xl text-paper-ink',
                                 STEP_PAPER[index % STEP_PAPER.length],
                             )}
                         >
@@ -342,10 +341,15 @@ export function TvPlayerQrZone({
                         {/* ── Right column (2-col only): title + instructions stacked ── */}
                         {twoColEnabled ? (
                             <div className="hidden flex-col items-start justify-center border-l-2 border-dashed border-foreground/25 pl-10 tv-wide-short:flex">
-                                <BrandLockup
-                                    className="mb-4 justify-start"
-                                    animated={!reduceMotion}
-                                />
+                                <div className="mb-4 flex w-full max-w-md items-center justify-between">
+                                    <BrandLockup
+                                        className="justify-start"
+                                        animated={!reduceMotion}
+                                    />
+                                    <div className="house-band house-tv-band" aria-hidden>
+                                        <Vinyl />
+                                    </div>
+                                </div>
                                 <h1
                                     className={cn(
                                         'text-balance font-display leading-none text-foreground',

@@ -44,7 +44,7 @@ export function VideoListEmptyState({
             {icon ? (
                 <div
                     className={cn(
-                        'flex items-center justify-center rounded-xl border border-border/60 bg-muted/40',
+                        'house-empty-icon flex items-center justify-center rounded-xl border border-border/60 bg-muted/40',
                         isCompact ? 'mb-4 h-12 w-12' : 'mb-5 h-14 w-14',
                     )}
                     aria-hidden
@@ -55,7 +55,7 @@ export function VideoListEmptyState({
 
             <p
                 className={cn(
-                    'max-w-sm font-medium tracking-tight text-foreground',
+                    'max-w-sm font-extrabold tracking-tight text-foreground',
                     isCompact ? 'text-sm' : 'text-base',
                 )}
             >

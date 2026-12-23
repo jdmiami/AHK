@@ -1,4 +1,5 @@
 'use client';
+import { Vinyl } from '@/components/groove/vinyl';
 
 import { useCallback } from 'react';
 import { Play, ListVideo, MoveUp, X, Search, History } from 'lucide-react';
@@ -22,8 +23,10 @@ export function VideoHistory() {
         handleAddVideoAndMoveToTop,
         handleClearHistory,
     } = usePlayerAction();
-    const { room, setCurrentTab } = useYouTubeStore();
+    const videos = useYouTubeStore((s) => s.room?.historyQueue);
+    const setCurrentTab = useYouTubeStore((s) => s.setCurrentTab);
     const t = useScopedI18n('videoHistory');
+    const page = useScopedI18n('youtubePage');
 
     const renderActions = useCallback(
         (video: YouTubeVideo, { closeMenu }: VideoListActionHelpers) => (
@@ -68,10 +71,14 @@ export function VideoHistory() {
         [t, handlePlayVideoNow, handleAddVideoToQueue, handleAddVideoAndMoveToTop],
     );
 
-    const hasHistory = (room?.historyQueue?.length || 0) > 0;
+    const hasHistory = (videos?.length || 0) > 0;
 
     return (
         <div className={cn('flex h-full min-h-0 flex-col', !hasHistory && 'pt-safe-offset')}>
+            <h1 className="house-history-title">
+                {page('history')}
+                <Vinyl />
+            </h1>
             {hasHistory ? (
                 <VideoListToolbar
                     trailing={
@@ -88,7 +95,7 @@ export function VideoHistory() {
                 />
             ) : null}
             <VideoList
-                videos={room?.historyQueue || []}
+                videos={videos || []}
                 emptyState={
                     <VideoListEmptyState
                         icon={<History className="h-7 w-7 text-muted-foreground" />}

@@ -231,6 +231,13 @@ export const useYouTubeStore = create(
                                 roomIsPlaying: joinedRoom?.isPlaying ?? false,
                             });
                             return {
+                                // A new phone session opens on stage. Reconnects keep the active task.
+                                currentTab:
+                                    !isTvLayout &&
+                                    joinedRoom?.id &&
+                                    state.room?.id !== joinedRoom.id
+                                        ? 'room'
+                                        : state.currentTab,
                                 room: joinedRoom,
                                 wsId: message.yourId,
                                 volume: roomVolume,

@@ -51,18 +51,27 @@ export function useStageLayout(forGame?: 'race' | 'fight') {
     const { width, height } = useViewportSize();
     const insets = useSafeInsets();
     const arena = (forGame ?? game) === 'fight' ? 'floor' : 'loop';
-    const layout = stageLayout(width, height, open, forGame ? true : raceOn, {
-        hasVideo,
-        qr: hasQr ? (expanded ? 'expanded' : 'normal') : undefined,
-        insets,
-        arena,
-    });
-    return { layout, open, raceOn, game, hasVideo, width, height, hasQr, expanded };
+    const compute = (qr?: 'normal' | 'expanded') =>
+        stageLayout(width, height, open, forGame ? true : raceOn, { hasVideo, qr, insets, arena });
+    const layout = compute(hasQr ? (expanded ? 'expanded' : 'normal') : undefined);
+    // The video and rail read one animated fraction. Separate transform and layout
+    // transitions can get out of step when a tap reverses a resize in progress.
+    const other =
+        hasQr && !layout.portrait && !forGame
+            ? compute(expanded ? 'normal' : 'expanded')
+            : undefined;
+    function position(get: (box: typeof layout) => number, unit = 'px') {
+        if (!other) return get(layout) + unit;
+        const from = get(expanded ? other : layout);
+        const to = get(expanded ? layout : other);
+        return `calc(${from}${unit} + ${to - from}${unit} * var(--ahk-qr-progress, 0))`;
+    }
+    return { layout, open, raceOn, game, hasVideo, width, height, hasQr, expanded, position };
 }
 
 /** The video (or idle screen), placed in the largest box left free by the panel and track. */
 export function TvStageArea({ children }: { children: React.ReactNode }) {
-    const { layout, open, raceOn, hasVideo, height, hasQr } = useStageLayout();
+    const { layout, open, raceOn, hasVideo, height, hasQr, position } = useStageLayout();
     const { video, scale, portrait } = layout;
     // Portrait with a song: the video always sits in its 16:9 box on top (panel underneath).
     // A screen with safe-area edges (iPad home bar) also gets the box, so nothing sits under them.
@@ -95,9 +104,11 @@ export function TvStageArea({ children }: { children: React.ReactNode }) {
                           transform: moved ? `translate3d(${video.x}px, ${video.y}px, 0)` : 'none',
                       }
                     : {
-                          transform: moved
-                              ? `translate3d(${video.x}px, ${video.y}px, 0) scale(${scale})`
-                              : 'none',
+                          transform: hasQr
+                              ? `translate3d(${position((b) => b.video.x)}, ${position((b) => b.video.y)}, 0) scale(${position((b) => b.scale, '')})`
+                              : moved
+                                ? `translate3d(${video.x}px, ${video.y}px, 0) scale(${scale})`
+                                : 'none',
                       }
             }
         >
@@ -320,7 +331,7 @@ export function TvStageRail() {
     const roomPassword = useYouTubeStore((s) => s.room?.password);
     const chat = useRoomChat();
     const { now, upcoming } = useRoomLineup();
-    const { layout, height, open, hasQr, expanded } = useStageLayout();
+    const { layout, height, open, hasQr, expanded, position } = useStageLayout();
     const toggleQr = useStageRailStore((s) => s.toggleQr);
     useEffect(() => {
         if (!hasQr) useStageRailStore.setState({ qrExpanded: false });
@@ -391,9 +402,9 @@ export function TvStageRail() {
                 open ? 'ahk-stage-rail--open' : 'ahk-stage-rail--closed',
             )}
             style={{
-                left: layout.rail.x,
+                left: position((b) => b.rail.x),
                 top: layout.rail.y,
-                width: layout.rail.w,
+                width: position((b) => b.rail.w),
                 height: layout.rail.h,
                 paddingBottom: layout.portrait
                     ? 'max(1rem, env(safe-area-inset-bottom, 0px))'

@@ -1,5 +1,5 @@
 /**
- * TV route design tokens — 10-foot UI, YouTube TV accent.
+ * TV route design tokens — 10-foot UI, House Groove accent.
  *
  * Density: root rem scale from `tv-root-scale.css` (TV layout only).
  * - Reference ceiling: 16px root @ 1920×1080 (clamp maxima match former large-TV sizes).
@@ -8,13 +8,13 @@
  * - No root transform/zoom; no width-only rem freeze for transport/queue.
  */
 [data-tv-route] {
-    --tv-accent: #e85d3f;
+    --tv-accent: #cafa42;
     --tv-surface-idle: rgb(255 255 255 / 0.25);
     --tv-surface-hover: rgb(255 255 255 / 0.4);
     --tv-surface-focus: rgb(255 255 255 / 1);
     --tv-row-idle: rgb(63 63 70 / 0.7);
     --tv-row-hover: rgb(82 82 91 / 0.8);
-    --tv-row-focus: rgb(62 166 255 / 0.4);
+    --tv-row-focus: rgb(72 72 251 / 0.52);
     --tv-queue-idle: rgb(255 255 255 / 0.15);
     --tv-queue-hover: rgb(255 255 255 / 0.25);
     --tv-queue-focus: rgb(255 255 255 / 0.9);
@@ -506,7 +506,7 @@
 }
 
 [data-tv-route] .tv-settings-row[data-focused='true'] {
-    background-color: #e85d3f;
+    background-color: #1016cf;
     color: rgb(255 255 255);
     box-shadow: 0 10px 28px rgb(0 0 0 / 0.35);
 }
@@ -766,7 +766,7 @@
 
 [data-tv-route] .tv-lobby-create-hero[data-focused='true'] {
     border-color: transparent;
-    background-color: #e85d3f;
+    background-color: #1016cf;
     color: rgb(255 255 255);
     box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
 }
@@ -879,7 +879,7 @@
 [data-tv-route] .tv-lobby-code-digit--focused,
 [data-tv-route] .tv-lobby-code-digit[data-focused='true'] {
     border-color: transparent;
-    background-color: #e85d3f;
+    background-color: #1016cf;
     box-shadow: 0 10px 28px rgb(0 0 0 / 0.35);
 }
 
@@ -1199,7 +1199,7 @@
 [data-tv-route] .tv-next-up-action--primary-focused {
     border-color: transparent !important;
     background: var(--tv-accent) !important;
-    color: #fff !important;
+    color: #0d0f26 !important;
     box-shadow:
         0 0 0 2px rgb(0 0 0 / 0.8),
         0 0 0 6px var(--tv-accent),

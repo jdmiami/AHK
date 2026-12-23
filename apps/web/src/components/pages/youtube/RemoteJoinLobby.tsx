@@ -1,4 +1,5 @@
 'use client';
+import { Vinyl } from '@/components/groove/vinyl';
 
 import { useCallback, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -82,7 +83,7 @@ export function RemoteJoinLobby({ allowCreateRoom = false }: RemoteJoinLobbyProp
     }, [searchParams, setJoinRoomId, setJoinRoomPassword]);
 
     return (
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
+        <div className="house-lobby min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
             <div className="mx-auto flex w-full max-w-md flex-col px-4 pb-safe-offset pt-safe-offset sm:max-w-[26rem] sm:px-5">
                 <div className="mb-4 flex justify-end sm:mb-5">
                     <LanguageSwitcher />
@@ -92,6 +93,9 @@ export function RemoteJoinLobby({ allowCreateRoom = false }: RemoteJoinLobbyProp
                     <div className="space-y-6 p-5 sm:p-6">
                         <header className="space-y-1.5 text-center">
                             <BrandLockup className="mb-4" animated />
+                            <div className="house-band" aria-hidden>
+                                <Vinyl />
+                            </div>
                             <h1 className="font-display text-4xl leading-none text-foreground sm:text-[2.6rem]">
                                 {t('title')}
                             </h1>

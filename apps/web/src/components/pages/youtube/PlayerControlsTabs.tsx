@@ -2,7 +2,6 @@
 
 import { Search, SlidersVertical } from 'lucide-react';
 
-import { getVideoThumbnailUrl } from '@vkara/tiktok';
 import { useScopedI18n } from '@/locales/client';
 import { useYouTubeStore } from '@/store/youtubeStore';
 
@@ -10,15 +9,12 @@ import { Button } from '@/components/ui/button';
 import { ControlsAmbientBackdrop } from './ControlsAmbientBackdrop';
 import { ControlsNowPlayingMeta } from './ControlsNowPlayingMeta';
 import { ControlsThumbDeck } from './ControlsThumbDeck';
-import { useNowPlayingLayoutPhase } from './remote-chrome';
 
 export function PlayerControlsTabs() {
     const t = useScopedI18n('youtubePage');
-    const { room, setCurrentTab, currentTab } = useYouTubeStore();
-    const playing = room?.playingNow;
-    const isActive = currentTab === 'controls';
-    const layoutPhase = useNowPlayingLayoutPhase();
-    const showBackdrop = isActive && Boolean(playing) && layoutPhase !== 'closing';
+    const playing = useYouTubeStore((s) => s.room?.playingNow);
+    const setCurrentTab = useYouTubeStore((s) => s.setCurrentTab);
+    const isActive = useYouTubeStore((s) => s.currentTab === 'controls');
 
     if (!playing) {
         return (
@@ -61,13 +57,7 @@ export function PlayerControlsTabs() {
 
     return (
         <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-            {showBackdrop ? (
-                <ControlsAmbientBackdrop
-                    src={getVideoThumbnailUrl({ video: playing, size: 'large' })}
-                    videoId={playing.id}
-                />
-            ) : null}
-
+            <ControlsAmbientBackdrop />
             <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden px-safe-offset pt-safe-offset-controls">
                 <ControlsNowPlayingMeta className="min-h-0 flex-1" />
                 <ControlsThumbDeck className="shrink-0" tickEnabled={isActive} />

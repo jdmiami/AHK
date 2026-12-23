@@ -21,12 +21,13 @@ interface NowPlayingBarProps {
 
 export function NowPlayingBar({ className, onOpenControls }: NowPlayingBarProps) {
     const t = useScopedI18n('youtubePage');
-    const { room } = useYouTubeStore();
+
     const { handlePlayerPlay, handlePlayerPause, handlePlayNextVideo } = usePlayerAction();
 
-    const playing = room?.playingNow;
-    const isPlaying = room?.isPlaying;
+    const playing = useYouTubeStore((s) => s.room?.playingNow);
+    const isPlaying = useYouTubeStore((s) => s.room?.isPlaying);
     const isLive = playing ? isVideoLive({ video: playing }) : false;
+    const hasNext = useYouTubeStore((s) => Boolean(s.room?.videoQueue.length));
     const playingId = playing?.id;
 
     useEffect(() => {
@@ -97,7 +98,7 @@ export function NowPlayingBar({ className, onOpenControls }: NowPlayingBarProps)
                     size="icon"
                     className="h-10 w-10 touch-manipulation rounded-full"
                     onClick={handlePlayNextVideo}
-                    disabled={!room?.videoQueue.length}
+                    disabled={!hasNext}
                     aria-label={t('next')}
                 >
                     <SkipForward className="h-5 w-5" />

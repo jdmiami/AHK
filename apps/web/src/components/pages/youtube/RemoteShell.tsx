@@ -1,5 +1,7 @@
 'use client';
 
+import { characters } from '@/components/groove/avatars';
+import { LiveRoom, RoomHeader } from '@/components/groove/live-room';
 import { PartyPanel } from '@/components/party/party-panel';
 import { useProfileSync } from '@/hooks/use-profile-sync';
 import { useSingerIdentitySync } from '@/hooks/use-singer';
@@ -53,7 +55,9 @@ export function RemoteShell() {
     const { effectiveLayoutMode } = useEffectiveLayoutMode();
     useSingerIdentitySync();
     useProfileSync();
-    const showNowPlayingBar = hasPlaying && currentTab !== 'controls';
+    const phone = hasRoom && effectiveLayoutMode === 'remote';
+    const onStage = phone && currentTab === 'room';
+    const showNowPlayingBar = hasPlaying && !onStage && currentTab !== 'controls';
 
     const showJoinLobby =
         !hasRoom &&
@@ -61,10 +65,58 @@ export function RemoteShell() {
             (effectiveLayoutMode === 'both' && tvSuppressAutoCreate));
 
     useEffect(() => {
-        if (currentTab === 'related') {
+        if (currentTab === 'related' || (currentTab === 'room' && !phone && hasRoom)) {
             setCurrentTab('search');
         }
-    }, [currentTab, setCurrentTab]);
+    }, [currentTab, setCurrentTab, phone, hasRoom]);
+
+    // Load the next screens and decode portraits in small idle batches after joining.
+    useEffect(() => {
+        if (
+            !phone ||
+            (navigator as Navigator & { connection?: { saveData: boolean } }).connection?.saveData
+        )
+            return;
+        let cancelled = false;
+        let idle: number | undefined;
+        let timer: number | undefined;
+        let index = 0;
+        function schedule(task: () => void) {
+            if (cancelled) return;
+            if (typeof window.requestIdleCallback === 'function') {
+                idle = window.requestIdleCallback(task);
+            } else {
+                timer = window.setTimeout(task, 180);
+            }
+        }
+        async function warmPortraits() {
+            if (cancelled || index >= characters.length) return;
+            const pair = characters.slice(index, index + 2);
+            index += pair.length;
+            await Promise.allSettled(
+                pair.map(async ([, , src]) => {
+                    const image = new Image();
+                    image.decoding = 'async';
+                    image.fetchPriority = 'low';
+                    image.src = src;
+                    await image.decode();
+                }),
+            );
+            schedule(warmPortraits);
+        }
+        schedule(() => {
+            void Promise.allSettled([import('./VideoSearch'), import('./VideoQueue')]);
+            schedule(() => {
+                void import('./RoomSettings').catch(() => {});
+                schedule(warmPortraits);
+            });
+        });
+        return () => {
+            cancelled = true;
+            if (idle !== undefined) window.cancelIdleCallback(idle);
+            if (timer !== undefined) window.clearTimeout(timer);
+        };
+    }, [phone]);
 
     if (showJoinLobby) {
         return (
@@ -83,14 +135,17 @@ export function RemoteShell() {
                 hasPlaying={hasPlaying}
                 showNowPlayingBar={showNowPlayingBar}
             >
-                <div className="flex h-full min-h-0 flex-col">
+                <div className={phone ? 'groove groove-live' : 'flex h-full min-h-0 flex-col'}>
+                    {phone && <RoomHeader />}
                     <RemotePanelOverlayProvider containOverlays>
                         <RemoteTabPanel>
-                            {currentTab !== 'controls' ? (
+                            {onStage && <LiveRoom />}
+                            {!onStage && currentTab !== 'controls' ? (
                                 // Keyed by tab so each switch replays a short fade-up.
                                 <div
                                     key={currentTab}
-                                    className="ahk-tab-enter flex min-h-0 flex-1 flex-col overflow-hidden"
+                                    data-screen={currentTab}
+                                    className="ahk-tab-enter flex min-h-0 flex-1 flex-col overflow-hidden bg-background text-foreground"
                                 >
                                     {currentTab === 'search' && <VideoSearch />}
                                     {currentTab === 'queue' && <VideoQueue />}
@@ -102,14 +157,17 @@ export function RemoteShell() {
                             <RemoteTabKeepAlive
                                 active={currentTab === 'controls'}
                                 keepMounted={hasPlaying || currentTab === 'controls'}
-                                className="ahk-tab-enter flex min-h-0 flex-1 flex-col overflow-hidden"
+                                className="ahk-tab-enter flex min-h-0 flex-1 flex-col overflow-hidden bg-background text-foreground"
                             >
                                 <PlayerControlsTabs />
                             </RemoteTabKeepAlive>
                         </RemoteTabPanel>
                         <CuratedRemoteOverlays />
                     </RemotePanelOverlayProvider>
-                    <RemoteBottomChrome onOpenControls={() => setCurrentTab('controls')} />
+                    <RemoteBottomChrome
+                        phone={phone}
+                        onOpenControls={() => setCurrentTab('controls')}
+                    />
                 </div>
             </RemoteChromeProvider>
         </TooltipProvider>
