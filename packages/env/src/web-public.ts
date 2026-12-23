@@ -30,7 +30,7 @@ export function webPublicEnv() {
             NEXT_PUBLIC_SENTRY_REPLAYS_ON_ERROR_SAMPLE_RATE: z.string().optional(),
             /** Browser opt-out; falls back to server `SENTRY_ENABLED` when unset. */
             NEXT_PUBLIC_SENTRY_ENABLED: z.string().optional(),
-            /** Show the host on/off switch in the lobby (server must also have RUNPOD_* + AHK_HOST_PIN). */
+            /** Show the host on/off switch in the lobby (requires a host provider and AHK_HOST_PIN). */
             NEXT_PUBLIC_HOST_SWITCH: z.string().optional(),
             /** Saved singer profiles (Supabase). The publishable key is meant to be public. */
             NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),

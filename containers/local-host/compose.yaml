@@ -1,0 +1,24 @@
+name: artist-house-karaoke
+services:
+  karaoke:
+    build:
+      context: ../..
+      dockerfile: containers/local-host/Dockerfile
+    init: true
+    restart: unless-stopped
+    environment:
+      AHK_LOCAL_HOST_KEY: ${AHK_LOCAL_HOST_KEY:?Set the private controller key}
+      PORT: "18000"
+      AHK_CONTROL_PORT: "18010"
+      PUBLIC_APP_URL: https://artisthousekaraoke.vercel.app
+      CORS_ORIGINS: https://artisthousekaraoke.vercel.app,https://ahkaraoke-app.vercel.app,https://ahk-alpha.vercel.app,https://ahk-jdmiamis-projects.vercel.app,https://ahk-git-codex-local-karaoke-host-jdmiamis-projects.vercel.app
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    network_mode: service:karaoke
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set the private tunnel token}
+    depends_on: [karaoke]

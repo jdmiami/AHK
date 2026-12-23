@@ -639,6 +639,12 @@ export default {
         'Quedan pocos fondos. RunPod apaga la casa cuando el saldo llega a $0.',
     'hostSwitch.autoOff':
         'Se apaga sola tras {minutes} min sin nadie conectado, y como máximo a las {hours} h.',
+    'hostSwitch.localOffline':
+        'Activa la computadora de karaoke y comprueba que el controlador y el túnel estén funcionando.',
+    'hostSwitch.localNoPin': 'Configura el PIN de la casa en el sitio para activar el control.',
+    'hostSwitch.localError': 'El servidor se detuvo. Vuelve a encenderlo.',
+    'hostSwitch.localOn': 'Las salas están listas. Mantén la computadora de karaoke activa.',
+    'hostSwitch.stopping': 'Apagando…',
     'hostSwitch.stateOn': 'La casa está encendida',
     'hostSwitch.stateStarting': 'Encendiendo la casa…',
     'hostSwitch.stateOff': 'La casa está apagada',
@@ -654,6 +660,7 @@ export default {
     'hostSwitch.pinPlaceholder': 'PIN',
     'hostSwitch.turnOn': 'Encender',
     'hostSwitch.turnOff': 'Apagar',
+    'hostSwitch.wait': 'Demasiados intentos. Espera un minuto y vuelve a ingresar el PIN.',
     'hostSwitch.wrongPin': 'PIN incorrecto',
     'hostSwitch.failed': 'No se pudo contactar al controlador. Intenta de nuevo en un momento.',
 

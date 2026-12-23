@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { localHostStatus } from '@/lib/local-host';
 import { env } from '@/env';
 import {
     BALANCE_QUERY,
@@ -25,6 +26,24 @@ const HEALTH_TIMEOUT_MS = 3000;
 const RUNPOD_TIMEOUT_MS = 8000;
 const WRONG_PIN_DELAY_MS = 600;
 
+// Limit parallel PIN guesses on each warm Vercel instance. The host key never goes to the browser.
+const pinFailures = new Map<string, { count: number; until: number }>();
+function checkPin(request: Request, pin: unknown, expected: string): number {
+    const ip = request.headers.get('x-real-ip') || 'local';
+    const now = Date.now();
+    const recent = pinFailures.get(ip);
+    const attempts = recent && recent.until > now ? recent : { count: 0, until: now + 60000 };
+    if (attempts.count >= 6) return 429;
+    if (isPinValid(pin, expected)) {
+        pinFailures.delete(ip);
+        return 200;
+    }
+    if (pinFailures.size >= 4096) pinFailures.delete(pinFailures.keys().next().value!);
+    attempts.count++;
+    pinFailures.set(ip, attempts);
+    return 401;
+}
+
 function runpodConfig(): { apiKey: string; podId: string } | null {
     const apiKey = env.RUNPOD_API_KEY?.trim();
     const podId = env.RUNPOD_POD_ID?.trim();
@@ -36,6 +55,11 @@ function apiBase(): string | null {
     const base = env.NEXT_PUBLIC_API_URL?.trim();
     if (!base || base.startsWith('/')) return null;
     return base.replace(/\/$/, '');
+}
+
+function localConfig() {
+    const key = process.env.AHK_LOCAL_HOST_KEY;
+    return key === undefined ? null : { origin: apiBase(), key, hasPin: Boolean(env.AHK_HOST_PIN) };
 }
 
 async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number) {
@@ -174,14 +198,16 @@ async function buildStatus(): Promise<HostStatusResponse> {
 
 /** Public, read-only: is the house on, and what is it costing? */
 export async function GET() {
-    const status = await buildStatus();
+    const local = localConfig();
+    const status = local ? await localHostStatus(local) : await buildStatus();
     return NextResponse.json(status, { headers: { 'Cache-Control': 'no-store' } });
 }
 
-/** PIN-gated: start or stop the pod. */
+/** PIN-gated: start or stop the karaoke server. */
 export async function POST(request: Request) {
     const config = runpodConfig();
-    if (!config || !env.AHK_HOST_PIN) {
+    const local = localConfig();
+    if ((!config && !local) || !env.AHK_HOST_PIN) {
         return NextResponse.json({ error: 'unconfigured' }, { status: 503 });
     }
 
@@ -192,15 +218,25 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'invalidBody' }, { status: 400 });
     }
 
-    if (!isHostAction(body.action)) {
+    if (!isHostAction(body?.action)) {
         return NextResponse.json({ error: 'invalidAction' }, { status: 400 });
     }
 
-    if (!isPinValid(body.pin, env.AHK_HOST_PIN)) {
+    const pinStatus = checkPin(request, body.pin, env.AHK_HOST_PIN);
+    if (pinStatus === 429) return NextResponse.json({ error: 'wait' }, { status: 429 });
+    if (pinStatus === 401) {
         await new Promise((resolve) => setTimeout(resolve, WRONG_PIN_DELAY_MS));
         return NextResponse.json({ error: 'wrongPin' }, { status: 401 });
     }
 
+    if (local) {
+        const status = await localHostStatus(local, body.action);
+        if (status.state === 'missing') {
+            return NextResponse.json({ error: 'offline' }, { status: 503 });
+        }
+        return NextResponse.json(status, { headers: { 'Cache-Control': 'no-store' } });
+    }
+    if (!config) return NextResponse.json({ error: 'unconfigured' }, { status: 503 });
     const res = await fetchWithTimeout(
         runpodPodActionUrl(config.podId),
         {

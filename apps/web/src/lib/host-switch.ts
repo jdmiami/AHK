@@ -34,10 +34,11 @@ export type AutoOffPolicy = {
 };
 
 export type HostStatusResponse = {
+    local?: boolean;
     state: HostState;
     podStatus: PodStatus | null;
     apiReachable: boolean;
-    /** True when the server has no RunPod key: status comes from `/health` only and actions are disabled. */
+    /** True when the host cannot accept actions. */
     readOnly: boolean;
     usage: HostUsage;
     autoOff: AutoOffPolicy;

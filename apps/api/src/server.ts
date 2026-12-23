@@ -137,15 +137,14 @@ export const wsServer = Sentry.withElysia(
     .get('/debug-sentry', () => {
         // Never expose the verify route in Sentry production (vkara.vercel.app / VERCEL_ENV=production).
         const sentryEnvironment = readSentryEnvironmentFromProcess();
-        if (
-            sentryEnvironment === 'production' ||
-            !parseEnvFlagValue(env.SENTRY_VERIFY, false)
-        ) {
+        if (sentryEnvironment === 'production' || !parseEnvFlagValue(env.SENTRY_VERIFY, false)) {
             return new Response('Not Found', { status: 404 });
         }
         throw new Error('Sentry test error — vkara-api');
     })
-    .listen(env.PORT);
+    .listen(
+        process.env.AHK_LOOPBACK === '1' ? { port: env.PORT, hostname: '127.0.0.1' } : env.PORT,
+    );
 
 ['SIGINT', 'SIGTERM', 'SIGQUIT'].forEach((signal) => {
     process.on(signal, async () => {

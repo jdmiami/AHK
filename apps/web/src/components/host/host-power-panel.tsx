@@ -26,7 +26,7 @@ export function isHostSwitchEnabled(): boolean {
     return raw === '1' || raw === 'true' || raw === 'on' || raw === 'yes';
 }
 
-type PanelError = 'wrongPin' | 'failed' | null;
+type PanelError = 'wait' | 'wrongPin' | 'failed' | null;
 
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
     return (
@@ -45,9 +45,9 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
 }
 
 /**
- * "The house": status, usage and the on/off switch for the RunPod pod that runs the API.
+ * "The house": status, usage and the on/off switch for the karaoke server.
  * Status is public; turning it on or off needs the house PIN (checked server-side).
- * The pod also switches itself off when idle (containers/api-redis/idle-watchdog.sh).
+ * The local controller and the RunPod watchdog both support automatic shutoff.
  */
 export function HostPowerPanel({ className }: { className?: string }) {
     const t = useScopedI18n('hostSwitch');
@@ -95,6 +95,10 @@ export function HostPowerPanel({ className }: { className?: string }) {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ action, pin }),
                 });
+                if (res.status === 429) {
+                    setError('wait');
+                    return;
+                }
                 if (res.status === 401) {
                     setError('wrongPin');
                     return;
@@ -125,6 +129,17 @@ export function HostPowerPanel({ className }: { className?: string }) {
     const isStarting = state === 'starting';
     const lowBalance = usage.balance != null && usage.balance < LOW_BALANCE_USD;
 
+    const localHint = status.local
+        ? state === 'missing'
+            ? t('localOffline')
+            : readOnly
+              ? t('localNoPin')
+              : state === 'error'
+                ? t('localError')
+                : isOn
+                  ? t('localOn')
+                  : null
+        : null;
     const uptime = formatUptime(usage.uptimeSeconds);
     const session = formatUsd(usage.sessionCost);
     const rate = formatUsd(usage.costPerHour);
@@ -162,18 +177,27 @@ export function HostPowerPanel({ className }: { className?: string }) {
                 </span>
                 <div className="min-w-0 flex-1">
                     <p className="font-semibold text-foreground">
-                        {isOn ? t('stateOn') : isStarting ? t('stateStarting') : t('stateOff')}
+                        {state === 'stopping'
+                            ? t('stopping')
+                            : isOn
+                              ? t('stateOn')
+                              : isStarting
+                                ? t('stateStarting')
+                                : t('stateOff')}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                        {isOn
-                            ? t('hintOn')
-                            : isStarting
-                              ? t('hintStarting')
-                              : state === 'missing'
-                                ? t('hintMissing')
-                                : readOnly
-                                  ? t('hintOffManual')
-                                  : t('hintOff')}
+                        {localHint ??
+                            (state === 'stopping'
+                                ? null
+                                : isOn
+                                  ? t('hintOn')
+                                  : isStarting
+                                    ? t('hintStarting')
+                                    : state === 'missing'
+                                      ? t('hintMissing')
+                                      : readOnly
+                                        ? t('hintOffManual')
+                                        : t('hintOff'))}
                     </p>
                 </div>
             </div>
@@ -217,13 +241,15 @@ export function HostPowerPanel({ className }: { className?: string }) {
                 </p>
             ) : null}
 
-            <p className="mt-3 text-xs text-muted-foreground">
-                {t('autoOff', { minutes: autoOff.idleMinutes, hours: autoOff.maxHours })}
-            </p>
+            {state !== 'missing' && (
+                <p className="mt-3 text-xs text-muted-foreground">
+                    {t('autoOff', { minutes: autoOff.idleMinutes, hours: autoOff.maxHours })}
+                </p>
+            )}
 
             {/* No RunPod key on the server yet: the app cannot start the pod, so link to the
                 RunPod console instead of asking for a PIN that would not work. */}
-            {readOnly && !isOn && !isStarting && state !== 'missing' ? (
+            {!status.local && readOnly && !isOn && !isStarting && state !== 'missing' ? (
                 <Button asChild className="mt-3 h-10 w-full">
                     <a href={RUNPOD_CONSOLE_PODS_URL} target="_blank" rel="noopener noreferrer">
                         <Power className="h-4 w-4" />
@@ -241,6 +267,7 @@ export function HostPowerPanel({ className }: { className?: string }) {
                             setPin(e.target.value);
                             if (error) setError(null);
                         }}
+                        type="password"
                         inputMode="numeric"
                         autoComplete="off"
                         placeholder={t('pinPlaceholder')}
@@ -277,7 +304,11 @@ export function HostPowerPanel({ className }: { className?: string }) {
 
             {error ? (
                 <p className="mt-2 text-xs text-destructive" role="alert">
-                    {error === 'wrongPin' ? t('wrongPin') : t('failed')}
+                    {error === 'wait'
+                        ? t('wait')
+                        : error === 'wrongPin'
+                          ? t('wrongPin')
+                          : t('failed')}
                 </p>
             ) : null}
         </section>

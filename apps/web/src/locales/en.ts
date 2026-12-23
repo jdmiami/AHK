@@ -626,6 +626,12 @@ export default {
         'Funds are low. RunPod switches the house off when the balance reaches $0.',
     'hostSwitch.autoOff':
         'Turns itself off after {minutes} min with nobody connected, and after {hours} h at most.',
+    'hostSwitch.localOffline':
+        'Wake the karaoke computer and make sure the host and tunnel are running.',
+    'hostSwitch.localNoPin': 'Set the house PIN on the site to enable the switch.',
+    'hostSwitch.localError': 'Karaoke stopped unexpectedly. Try turning it on again.',
+    'hostSwitch.localOn': 'Rooms are ready. Keep the karaoke computer awake.',
+    'hostSwitch.stopping': 'Turning off…',
     'hostSwitch.stateOn': 'The house is on',
     'hostSwitch.stateStarting': 'Starting the house…',
     'hostSwitch.stateOff': 'The house is off',
@@ -640,6 +646,7 @@ export default {
     'hostSwitch.pinPlaceholder': 'PIN',
     'hostSwitch.turnOn': 'Turn on',
     'hostSwitch.turnOff': 'Turn off',
+    'hostSwitch.wait': 'Too many PIN attempts. Wait a minute and try again.',
     'hostSwitch.wrongPin': 'Wrong PIN',
     'hostSwitch.failed': 'Could not reach the host controller. Try again in a moment.',
 

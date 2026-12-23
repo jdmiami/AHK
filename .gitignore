@@ -3,3 +3,4 @@ node_modules
 .DS_Store
 .venv
 .env.sentry-build-plugin
+/containers/local-host/.env
