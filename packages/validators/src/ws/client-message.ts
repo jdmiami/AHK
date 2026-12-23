@@ -152,6 +152,32 @@ export const wsClientMessageSchema = z.discriminatedUnion('type', [
         nextVideoId: z.string().min(1).optional(),
     }),
     /** Party: a cheer emoji that pops on the big screen (checked against the allowed list on the server). */
+    withBase({
+        type: z.literal('arcadeAward'),
+        cheerId: z.string().uuid(),
+        tvKey: z.string().max(80).optional(),
+    }),
+    withBase({
+        type: z.literal('arcadePlay'),
+        ticket: z.string().uuid(),
+        action: z.enum([
+            'stack',
+            'maze',
+            'orbit',
+            'fleet',
+            'left',
+            'right',
+            'up',
+            'down',
+            'action',
+            'pass',
+        ]),
+    }),
+    withBase({
+        type: z.literal('arcadeFinish'),
+        ticket: z.string().uuid(),
+        score: z.number().int().min(0).max(999999),
+    }),
     withBase({ type: z.literal('sendReaction'), emoji: z.string().max(16) }),
     /** Party chat line (cleaned and shortened on the server). */
     withBase({ type: z.literal('sendChat'), text: z.string().max(1000) }),

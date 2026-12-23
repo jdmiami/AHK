@@ -39,6 +39,7 @@ export type FightPose = 'idle' | 'walk' | 'punch' | 'kick' | 'hit' | 'ko' | 'win
 
 export interface Fighter {
     id: string;
+    cheerId?: string;
     name: string;
     color: string;
     emoji: string;
@@ -58,6 +59,7 @@ export interface Fighter {
 }
 
 export interface FightCheer {
+    id?: string;
     from: { deviceId: string; name: string; color: string };
     emoji: string;
 }
@@ -155,6 +157,7 @@ export function tapFighter(
         now - attacker.lastTapAt <= FIGHT.comboWindowMs;
     attacker.combo = sameStreak ? Math.min(FIGHT.maxCombo, attacker.combo + 1) : 1;
     attacker.emoji = cheer.emoji;
+    attacker.cheerId = cheer.id;
     attacker.name = cheer.from.name;
     attacker.color = cheer.from.color;
     attacker.lastTapAt = now;

@@ -23,6 +23,7 @@ export const RACE = {
 
 export interface Racer {
     id: string;
+    cheerId?: string;
     name: string;
     color: string;
     emoji: string;
@@ -35,6 +36,7 @@ export interface Racer {
 }
 
 export interface Cheer {
+    id?: string;
     from: { deviceId: string; name: string; color: string };
     emoji: string;
 }
@@ -57,6 +59,7 @@ export function tapRacer(racers: Map<string, Racer>, cheer: Cheer, now: number):
     };
     racer.combo = sameStreak ? Math.min(RACE.maxCombo, racer.combo + 1) : 1;
     racer.emoji = cheer.emoji;
+    racer.cheerId = cheer.id;
     racer.name = cheer.from.name;
     racer.color = cheer.from.color;
     racer.lastTapAt = now;

@@ -58,6 +58,7 @@ import type { ClientMessage, TvRoomRestoreState } from '@vkara/validators/ws/cli
 import { applyTvRestoreToRoom } from '@/modules/room/apply-tv-restore';
 import { applyClaimHost, canJoinWhenLocked } from '@/modules/room/participant-policy';
 import { SingerAccess } from './singer-access';
+import { Arcade } from './arcade';
 import { manageSinger } from '@/modules/room/manage-singer';
 import { assignHostOnJoin } from '@/modules/room/assign-host';
 import { upsertParticipant } from '@/modules/room/upsert-participant';
@@ -221,6 +222,10 @@ async function roomIdExists(roomId: string): Promise<boolean> {
 
 export function createRoomService({ wsConnections, sendToClient }: RoomServiceDeps) {
     const access = new SingerAccess();
+    const arcade = new Arcade((id, message) => {
+        const target = wsConnections.get(id);
+        if (target) sendToClient(target, message);
+    });
     async function buildClientDeviceIdMap(
         clientIds: string[],
         fallbackDeviceId: string,
@@ -241,6 +246,7 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
         opts: { removeParticipant?: boolean } = {},
     ): Promise<string | null> {
         access.lock(ws.id);
+        arcade.leave(ws.id);
         const clientInfo = await getClientInfo(ws.id);
         if (!clientInfo?.roomId) return null;
 
@@ -413,7 +419,12 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
             isTvConnection: opts.isTvClient,
             displayName: opts.displayName,
         });
-        sendToClient(ws, { type: 'roomJoined', yourId: ws.id, room: cleanUpRoomField(room) });
+        sendToClient(ws, {
+            type: 'roomJoined',
+            yourId: ws.id,
+            arcade: true,
+            room: cleanUpRoomField(room),
+        });
         if (room.hostDeviceId === opts.deviceId) {
             sendToClient(ws, { type: 'youAreHost' });
         } else if (room.participants[opts.deviceId]?.role === 'host') {
@@ -788,6 +799,7 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
         // Notify target sockets before eviction so they can clear local room state.
         for (const connectionId of affectedClientIds) {
             access.lock(connectionId);
+            arcade.leave(connectionId);
             const targetWs = wsConnections.get(connectionId);
             if (targetWs) {
                 targetWs.unsubscribe(roomId);
@@ -898,6 +910,7 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
 
         for (const clientId of room.clients) {
             access.lock(clientId);
+            arcade.leave(clientId);
             const clientWs = wsConnections.get(clientId);
             if (clientWs) {
                 clientWs.unsubscribe(roomId);
@@ -1180,12 +1193,15 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
         const room = await loadRoom(roomId);
         if (!room) throw new RoomError(ErrorCode.ROOM_NOT_FOUND);
         const singerId = room.playingNow?.singerId;
+        const id = crypto.randomUUID();
+        const from = partyAuthor(room, deviceId);
+        if (wsConnections.has(ws.id)) arcade.cheer(roomId, ws.id, id, from.name);
         publishToRoom(roomId, {
             type: 'reaction',
             reaction: {
-                id: crypto.randomUUID(),
+                id,
                 emoji,
-                from: partyAuthor(room, deviceId),
+                from,
                 toName: singerId ? (room.singers?.[singerId]?.stageName ?? null) : null,
             },
         });
@@ -1236,6 +1252,7 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
         });
         for (const id of removed) {
             access.lock(id);
+            arcade.leave(id);
             const socket = wsConnections.get(id);
             if (socket) {
                 socket.unsubscribe(roomId);
@@ -1797,6 +1814,19 @@ export function createRoomService({ wsConnections, sendToClient }: RoomServiceDe
                 break;
             case 'skipMyTurn':
                 await skipMyTurn(ws);
+                break;
+            case 'arcadeAward': {
+                const roomId = await validateClientInRoom(ws);
+                const room = await requireRoom(roomId);
+                const actorId = await resolveDeviceIdForWs(ws);
+                if (actorId && access.authority(room, actorId, ws.id, message.tvKey) === 'tv') {
+                    arcade.award(roomId, ws.id, message.cheerId);
+                }
+                break;
+            }
+            case 'arcadePlay':
+            case 'arcadeFinish':
+                arcade.command(await validateClientInRoom(ws), ws.id, message);
                 break;
             case 'sendReaction':
                 await sendReaction(ws, message.emoji);

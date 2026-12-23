@@ -7,6 +7,7 @@ import { getOrCreateDeviceId } from '@/lib/device-id';
 import { getDeviceLabel } from '@/lib/device-label';
 import { useRoomRejoinSecretStore } from '@/store/roomRejoinSecretStore';
 
+import { useArcade, setTurn } from './arcade';
 import { useOperator } from './operatorStore';
 
 let tvKey: string | undefined;
@@ -133,6 +134,7 @@ class WebSocketManager {
     };
 
     private setStatus = (status: ConnectionStatus) => {
+        if (status !== 'OPEN') setTurn(null);
         if (status !== 'OPEN') useOperator.setState({ active: false, denied: false });
         useWebSocketStore.setState({ connectionStatus: status });
     };
@@ -204,11 +206,21 @@ class WebSocketManager {
                 return;
             }
 
+            if (message.type === 'arcadeTurn') return setTurn(message.turn);
+            if (message.type === 'arcadeInput') {
+                const { turn, input } = useArcade.getState();
+                if (turn?.id === message.ticket) input?.(message.key);
+                return;
+            }
             if (message.type === 'operatorStatus') {
                 useOperator.setState({ active: message.active, denied: message.denied });
                 return;
             }
             if (['roomJoined', 'roomClosed', 'kicked', 'leftRoom'].includes(message.type)) {
+                useArcade.setState({
+                    enabled: message.type === 'roomJoined' && message.arcade === true,
+                });
+                setTurn(null);
                 useOperator.setState({ active: false, denied: false });
             }
             useWebSocketStore.setState({ lastMessage: message });
@@ -328,11 +340,13 @@ class WebSocketManager {
         }
 
         if (message.type === 'createRoom' && message.isTvClient) message.tvKey = screenKey();
-        if (message.type === 'manageSinger') message.tvKey = screenKey();
+        if (message.type === 'manageSinger' || message.type === 'arcadeAward')
+            message.tvKey = screenKey();
 
         // Never cache or replay credentials or moderation commands after reconnecting.
         if (
             message.type === 'ping' ||
+            message.type.startsWith('arcade') ||
             message.type === 'operatorAccess' ||
             message.type === 'manageSinger'
         ) {

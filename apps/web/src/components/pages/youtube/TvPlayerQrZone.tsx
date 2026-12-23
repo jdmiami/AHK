@@ -1,4 +1,5 @@
 'use client';
+import { TvArcade } from '@/components/arcade/tv-arcade';
 import { Vinyl } from '@/components/groove/vinyl';
 
 import { QRCode } from 'react-qrcode-logo';
@@ -336,6 +337,7 @@ export function TvPlayerQrZone({
                         {/* ── QR block (left in 2-col, center in 1-col) ── */}
                         <div className="flex shrink-0 flex-col items-center justify-center">
                             {qrBlock}
+                            {spatialFocusKey && <TvArcade idle />}
                         </div>
 
                         {/* ── Right column (2-col only): title + instructions stacked ── */}

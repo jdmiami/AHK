@@ -1,5 +1,6 @@
 'use client';
 
+import { PhoneArcade } from '@/components/arcade/phone-arcade';
 import { characters } from '@/components/groove/avatars';
 import { LiveRoom, RoomHeader } from '@/components/groove/live-room';
 import { PartyPanel } from '@/components/party/party-panel';
@@ -137,6 +138,7 @@ export function RemoteShell() {
             >
                 <div className={phone ? 'groove groove-live' : 'flex h-full min-h-0 flex-col'}>
                     {phone && <RoomHeader />}
+                    {phone && <PhoneArcade />}
                     <RemotePanelOverlayProvider containOverlays>
                         <RemoteTabPanel>
                             {onStage && <LiveRoom />}

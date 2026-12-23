@@ -1,5 +1,7 @@
 'use client';
 
+import { useArcade } from '@/store/arcade';
+import { useWebSocketStore } from '@/store/websocketStore';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactionEvent } from '@vkara/room';
 
@@ -210,6 +212,7 @@ export function TvCheerFight() {
 
     const onCheer = useCallback(
         (reaction: ReactionEvent) => {
+            if (useArcade.getState().turn) return;
             if (!activeRef.current || finished.current) return;
             tapFighter(fighters.current, reaction, Date.now(), houseRef.current);
             sync();
@@ -233,6 +236,10 @@ export function TvCheerFight() {
                     : stepFight(fighters.current, dt, Date.now(), houseRef.current);
             if (winner) {
                 finished.current = true;
+                if (winner.cheerId && useArcade.getState().enabled)
+                    useWebSocketStore
+                        .getState()
+                        .sendMessage({ type: 'arcadeAward', cheerId: winner.cheerId });
                 useCheerRaceStore.getState().set({ game: 'fight', winner: toStanding(winner) });
                 setTimeout(() => {
                     fighters.current.clear();

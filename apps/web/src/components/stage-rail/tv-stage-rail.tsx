@@ -1,6 +1,9 @@
 'use client';
 
+import { useArcade } from '@/store/arcade';
+import { useWebSocketStore } from '@/store/websocketStore';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { TvArcade, useTvGame } from '@/components/arcade/tv-arcade';
 import { Flag, Swords } from 'lucide-react';
 import { PlaybackQr } from '@/components/player/playback-qr';
 import { CHAT_ON_TV, type ReactionEvent } from '@vkara/room';
@@ -149,6 +152,7 @@ export function TvCheerRace() {
 
     const onCheer = useCallback(
         (reaction: ReactionEvent) => {
+            if (useArcade.getState().turn) return;
             if (!activeRef.current) return; // this round is a fight
             if (finished.current) return; // victory moment: the next race starts after it
             tapRacer(racers.current, reaction, Date.now());
@@ -171,6 +175,10 @@ export function TvCheerRace() {
             const winner = finished.current ? null : stepRace(racers.current, dt, now);
             if (winner) {
                 finished.current = true;
+                if (winner.cheerId && useArcade.getState().enabled)
+                    useWebSocketStore
+                        .getState()
+                        .sendMessage({ type: 'arcadeAward', cheerId: winner.cheerId });
                 useCheerRaceStore.getState().set({ winner: toStanding(winner) });
                 setTimeout(() => {
                     racers.current.clear();
@@ -323,6 +331,8 @@ export function TvCheerRace() {
  * shrinks beside it) between songs, for a while after a chat message, and to show a race winner.
  */
 export function TvStageRail() {
+    useTvGame();
+    const active = useArcade((s) => Boolean(s.turn));
     const t = useScopedI18n('lineup');
     const tParty = useScopedI18n('party');
     const ended = useCountdownStore((s) => s.shouldShowTimer);
@@ -362,10 +372,12 @@ export function TvStageRail() {
         return () => clearTimeout(timer);
     }, [chatUntil]);
 
+    const arcade = active && Boolean(playingId);
     const intermission = ended && Boolean(playingId);
     // Portrait (phone held upright): the panel has the space under the video, so it stays open.
     const wantOpen =
         (layout.portrait && Boolean(playingId)) ||
+        arcade ||
         intermission ||
         Boolean(winner) ||
         Date.now() < chatUntil;
@@ -425,148 +437,174 @@ export function TvStageRail() {
                         Math.min(
                             layout.rail.h - (short ? 85 : 130),
                             layout.rail.w * (expanded ? 0.94 : layout.portrait ? 0.44 : 0.84),
-                            layout.rail.h * (expanded ? 0.72 : 0.38),
+                            layout.rail.h * (expanded ? (arcade ? 0.49 : 0.68) : 0.38),
                         ),
                     )}
                 />
             )}
 
-            {winner ? (
-                <section
-                    role="status"
-                    aria-label={fight ? tParty('fightTitle') : tParty('raceTitle')}
-                    className="ahk-enter paper-torn bg-paper-mustard px-4 py-3 text-paper-ink"
-                >
-                    <p className="flex items-center gap-2 font-display text-xl leading-none">
-                        {fight ? (
-                            <Swords className="h-4 w-4" aria-hidden />
-                        ) : (
-                            <Flag className="h-4 w-4" aria-hidden />
-                        )}
-                        {fight ? tParty('fightTitle') : tParty('raceTitle')}
-                    </p>
-                    <p className="mt-1 text-[min(3.4vh,1.9rem)] font-bold leading-tight">
-                        <span className="mr-2">{winner.emoji}</span>
-                        <span
-                            className="underline decoration-[0.15em] underline-offset-4"
-                            style={{ textDecorationColor: winner.color }}
+            {(hasQr || arcade) && <TvArcade />}
+            {arcade && !expanded && layout.rail.h >= 610 && (now?.singer || next[0]) && (
+                <div className="shrink-0 text-base leading-tight">
+                    {now?.singer && (
+                        <p className="truncate">
+                            <b className="text-primary">{t('singingNow')}</b> ·{' '}
+                            {now.singer.stageName}
+                        </p>
+                    )}
+                    {next[0] && (
+                        <p className="truncate">
+                            <b className="text-paper-mustard">{t('upNext')}</b> ·{' '}
+                            {next[0].singer?.stageName ?? next[0].video.title}
+                        </p>
+                    )}
+                </div>
+            )}
+            {!arcade && (
+                <>
+                    {winner ? (
+                        <section
+                            role="status"
+                            aria-label={fight ? tParty('fightTitle') : tParty('raceTitle')}
+                            className="ahk-enter paper-torn bg-paper-mustard px-4 py-3 text-paper-ink"
                         >
-                            {winner.name}
-                        </span>{' '}
-                        {fight ? tParty('fightWins') : tParty('raceWins')}
-                    </p>
-                    {race.length > 1 ? (
-                        <ol className="mt-2 space-y-0.5 text-sm text-paper-ink/85">
-                            {race.slice(0, 3).map((r, i) => (
-                                <li key={r.id} className="flex justify-between gap-2">
-                                    <span className="truncate">
-                                        {['🥇', '🥈', '🥉'][i]} {r.emoji} {r.name}
+                            <p className="flex items-center gap-2 font-display text-xl leading-none">
+                                {fight ? (
+                                    <Swords className="h-4 w-4" aria-hidden />
+                                ) : (
+                                    <Flag className="h-4 w-4" aria-hidden />
+                                )}
+                                {fight ? tParty('fightTitle') : tParty('raceTitle')}
+                            </p>
+                            <p className="mt-1 text-[min(3.4vh,1.9rem)] font-bold leading-tight">
+                                <span className="mr-2">{winner.emoji}</span>
+                                <span
+                                    className="underline decoration-[0.15em] underline-offset-4"
+                                    style={{ textDecorationColor: winner.color }}
+                                >
+                                    {winner.name}
+                                </span>{' '}
+                                {fight ? tParty('fightWins') : tParty('raceWins')}
+                            </p>
+                            {race.length > 1 ? (
+                                <ol className="mt-2 space-y-0.5 text-sm text-paper-ink/85">
+                                    {race.slice(0, 3).map((r, i) => (
+                                        <li key={r.id} className="flex justify-between gap-2">
+                                            <span className="truncate">
+                                                {['🥇', '🥈', '🥉'][i]} {r.emoji} {r.name}
+                                            </span>
+                                            <span className="tabular-nums text-paper-ink/70">
+                                                {fight
+                                                    ? r.progress > 0
+                                                        ? `♥ ${Math.round(r.progress * 100)}`
+                                                        : 'K.O.'
+                                                    : `${Math.round(r.progress * 100)}%`}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ol>
+                            ) : null}
+                        </section>
+                    ) : null}
+
+                    {now?.singer ? (
+                        <section className="space-y-1.5">
+                            <p className="font-display text-2xl leading-none text-primary">
+                                {t('singingNow')}
+                            </p>
+                            <SingerChip
+                                singer={now.singer}
+                                size={short ? 'md' : 'lg'}
+                                className="max-w-full"
+                            />
+                            <p
+                                className={cn(
+                                    'text-sm text-foreground/80',
+                                    short ? 'line-clamp-1' : 'line-clamp-2',
+                                )}
+                            >
+                                {now.video.title}
+                            </p>
+                        </section>
+                    ) : null}
+
+                    <section
+                        className={cn(
+                            'min-h-0 flex-1 overflow-hidden',
+                            short ? 'space-y-1' : 'space-y-2',
+                            compact && 'hidden',
+                        )}
+                    >
+                        <p className="font-display text-2xl leading-none text-paper-mustard">
+                            {t('upNext')}
+                        </p>
+                        {next.length === 0 ? (
+                            <p className="text-base text-muted-foreground">{t('nobodyNext')}</p>
+                        ) : (
+                            <ol className="space-y-2">
+                                {next.map((entry) => (
+                                    <li
+                                        key={`${entry.video.id}-${entry.position}`}
+                                        className="min-w-0 space-y-1"
+                                    >
+                                        <div className="flex min-w-0 items-center gap-2">
+                                            <span className="w-5 shrink-0 text-right font-display text-xl tabular-nums text-muted-foreground">
+                                                {entry.position}
+                                            </span>
+                                            <SingerChip
+                                                singer={
+                                                    entry.singer ?? {
+                                                        ...HOUSE,
+                                                        stageName: t('house'),
+                                                    }
+                                                }
+                                                size="md"
+                                                className={cn(
+                                                    'max-w-full',
+                                                    short ? 'px-2.5 text-sm' : 'px-3 text-base',
+                                                )}
+                                            />
+                                        </div>
+                                        <p className="truncate pl-7 text-sm text-foreground/80">
+                                            {entry.video.title}
+                                        </p>
+                                    </li>
+                                ))}
+                            </ol>
+                        )}
+                        {upcoming.length > next.length ? (
+                            <p className="pl-7 text-xs text-muted-foreground">
+                                {t('more', { count: upcoming.length - next.length })}
+                            </p>
+                        ) : null}
+                    </section>
+
+                    {compact ? <div className="min-h-0 flex-1" /> : null}
+
+                    {lines.length > 0 ? (
+                        <ol className="shrink-0 space-y-1.5" aria-label="Party chat">
+                            {lines.map((line) => (
+                                <li
+                                    key={line.id}
+                                    className={cn(
+                                        'ahk-enter paper-wobble bg-background/70 leading-snug shadow-[2px_3px_0_rgb(0_0_0_/_0.3)]',
+                                        short ? 'px-2.5 py-1.5 text-sm' : 'px-3 py-2 text-base',
+                                    )}
+                                >
+                                    <span className="mr-1" aria-hidden>
+                                        {line.emoji}
                                     </span>
-                                    <span className="tabular-nums text-paper-ink/70">
-                                        {fight
-                                            ? r.progress > 0
-                                                ? `♥ ${Math.round(r.progress * 100)}`
-                                                : 'K.O.'
-                                            : `${Math.round(r.progress * 100)}%`}
+                                    <span className="font-semibold" style={{ color: line.color }}>
+                                        {line.name}
                                     </span>
+                                    <span className="text-muted-foreground">: </span>
+                                    <span className="break-words">{line.text}</span>
                                 </li>
                             ))}
                         </ol>
                     ) : null}
-                </section>
-            ) : null}
-
-            {now?.singer ? (
-                <section className="space-y-1.5">
-                    <p className="font-display text-2xl leading-none text-primary">
-                        {t('singingNow')}
-                    </p>
-                    <SingerChip
-                        singer={now.singer}
-                        size={short ? 'md' : 'lg'}
-                        className="max-w-full"
-                    />
-                    <p
-                        className={cn(
-                            'text-sm text-foreground/80',
-                            short ? 'line-clamp-1' : 'line-clamp-2',
-                        )}
-                    >
-                        {now.video.title}
-                    </p>
-                </section>
-            ) : null}
-
-            <section
-                className={cn(
-                    'min-h-0 flex-1 overflow-hidden',
-                    short ? 'space-y-1' : 'space-y-2',
-                    compact && 'hidden',
-                )}
-            >
-                <p className="font-display text-2xl leading-none text-paper-mustard">
-                    {t('upNext')}
-                </p>
-                {next.length === 0 ? (
-                    <p className="text-base text-muted-foreground">{t('nobodyNext')}</p>
-                ) : (
-                    <ol className="space-y-2">
-                        {next.map((entry) => (
-                            <li
-                                key={`${entry.video.id}-${entry.position}`}
-                                className="min-w-0 space-y-1"
-                            >
-                                <div className="flex min-w-0 items-center gap-2">
-                                    <span className="w-5 shrink-0 text-right font-display text-xl tabular-nums text-muted-foreground">
-                                        {entry.position}
-                                    </span>
-                                    <SingerChip
-                                        singer={entry.singer ?? { ...HOUSE, stageName: t('house') }}
-                                        size="md"
-                                        className={cn(
-                                            'max-w-full',
-                                            short ? 'px-2.5 text-sm' : 'px-3 text-base',
-                                        )}
-                                    />
-                                </div>
-                                <p className="truncate pl-7 text-sm text-foreground/80">
-                                    {entry.video.title}
-                                </p>
-                            </li>
-                        ))}
-                    </ol>
-                )}
-                {upcoming.length > next.length ? (
-                    <p className="pl-7 text-xs text-muted-foreground">
-                        {t('more', { count: upcoming.length - next.length })}
-                    </p>
-                ) : null}
-            </section>
-
-            {compact ? <div className="min-h-0 flex-1" /> : null}
-
-            {lines.length > 0 ? (
-                <ol className="shrink-0 space-y-1.5" aria-label="Party chat">
-                    {lines.map((line) => (
-                        <li
-                            key={line.id}
-                            className={cn(
-                                'ahk-enter paper-wobble bg-background/70 leading-snug shadow-[2px_3px_0_rgb(0_0_0_/_0.3)]',
-                                short ? 'px-2.5 py-1.5 text-sm' : 'px-3 py-2 text-base',
-                            )}
-                        >
-                            <span className="mr-1" aria-hidden>
-                                {line.emoji}
-                            </span>
-                            <span className="font-semibold" style={{ color: line.color }}>
-                                {line.name}
-                            </span>
-                            <span className="text-muted-foreground">: </span>
-                            <span className="break-words">{line.text}</span>
-                        </li>
-                    ))}
-                </ol>
-            ) : null}
+                </>
+            )}
         </aside>
     );
 }

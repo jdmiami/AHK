@@ -90,10 +90,21 @@ type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : n
 /** Client payload before `id` / `timestamp` are attached (see `websocketStore.sendMessage`). */
 export type RawClientMessage = DistributiveOmit<ClientMessage, 'id' | 'timestamp'>;
 
+export type ArcadeGame = 'stack' | 'maze' | 'orbit' | 'fleet';
+export type ArcadeKey = 'left' | 'right' | 'up' | 'down' | 'action';
+export type ArcadeTurn = {
+    id: string;
+    name: string;
+    game: ArcadeGame | null;
+    score: number | null;
+    seconds: number;
+};
 export type ServerMessage =
+    | { type: 'arcadeTurn'; turn: ArcadeTurn | null }
+    | { type: 'arcadeInput'; ticket: string; key: ArcadeKey }
     | { type: 'pong' }
     | { type: 'ack'; messageId: string }
-    | { type: 'roomJoined'; yourId: string; room: Omit<Room, 'clients'> }
+    | { type: 'roomJoined'; yourId: string; arcade?: boolean; room: Omit<Room, 'clients'> }
     | { type: 'roomCreated'; roomId: string }
     | { type: 'roomUpdate'; room: Omit<Room, 'clients'> }
     | { type: 'roomNotFound' }
