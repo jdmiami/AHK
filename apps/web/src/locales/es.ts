@@ -5,6 +5,10 @@ export default {
     'connection.connecting': 'Reconectando',
     'connection.offline': 'Sin conexión · reintentando',
 
+    'videoDelay.title': 'Retraso de video',
+    'videoDelay.hint':
+        'Se guarda en este dispositivo. YouTube y TikTok no permiten retrasar la imagen por separado del sonido.',
+
     'appearance.title': 'Apariencia',
     'appearance.dark': 'Oscuro',
     'appearance.light': 'Claro',

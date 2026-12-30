@@ -1,6 +1,6 @@
 'use client';
 
-import { Pause, Play, RotateCcw, SkipForward, Settings, QrCode } from 'lucide-react';
+import { Pause, Play, RotateCcw, SkipForward, Menu, QrCode } from 'lucide-react';
 import { FocusContext, useFocusable } from '@noriginmedia/norigin-spatial-navigation-react';
 import type { ReactNode } from 'react';
 
@@ -194,7 +194,7 @@ export function TvTransportControls({
                         onRevealAction={onRevealAction}
                         onArrowPress={queueDown}
                         onEnterPress={onOpenSettingsAction}
-                        icon={<Settings className={tvTransportIconClass()} strokeWidth={2.5} />}
+                        icon={<Menu className={tvTransportIconClass()} strokeWidth={2.5} />}
                     />
                 </div>
             </div>

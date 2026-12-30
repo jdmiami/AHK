@@ -5,6 +5,10 @@ export default {
     'connection.connecting': 'Reconnecting',
     'connection.offline': 'Offline · retrying',
 
+    'videoDelay.title': 'Video delay',
+    'videoDelay.hint':
+        'Saved on this device. YouTube and TikTok can’t delay the picture separately from the sound.',
+
     'appearance.title': 'Appearance',
     'appearance.dark': 'Dark',
     'appearance.light': 'Light',

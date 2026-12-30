@@ -33,6 +33,8 @@ import { cn } from '@/lib/utils';
 import { CreatorCredit } from '@/components/creator-credit';
 import { getOrCreateDeviceId } from '@/lib/device-id';
 
+import { VideoDelay } from '@/components/settings/video-delay';
+import { useVideoDelay, DELAY_STEP_MS } from '@/store/videoDelay';
 import { TvFocusable } from './tv-focusable';
 import { TvSpatialOverlayShell } from './tv-spatial-overlay-shell';
 import { TvParticipantsPanel } from './tv-participants-panel';
@@ -422,6 +424,24 @@ export function TvSettingsPanel({ onCloseAction }: TvSettingsPanelProps) {
                         ]}
                         onChangeAction={(next) => handleShowQrChange(next === 'show')}
                     />
+
+                    <TvFocusable
+                        focusKey={TV_FOCUS_KEYS.settingsVideoDelay}
+                        scrollIntoViewOnFocus
+                        scrollContainerRef={scrollRef}
+                        onArrowPress={(direction) => {
+                            if (direction !== 'left' && direction !== 'right') return true;
+                            const { ms, setMs } = useVideoDelay.getState();
+                            setMs(ms + (direction === 'left' ? -DELAY_STEP_MS : DELAY_STEP_MS));
+                            return false;
+                        }}
+                        className={({ focused }) =>
+                            cn('rounded-2xl', focused && 'ring-4 ring-orange-500')
+                        }
+                        suppressFocusChrome
+                    >
+                        <VideoDelay spatial />
+                    </TvFocusable>
 
                     <SettingsDropdown
                         {...scrollProps}

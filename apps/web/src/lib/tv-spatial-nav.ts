@@ -16,6 +16,7 @@ export const TV_FOCUS_KEYS = {
     settingsPanel: 'TV_SETTINGS_PANEL',
     settingsClose: 'TV_SETTINGS_CLOSE',
     settingsQrToggle: 'TV_SETTINGS_QR_TOGGLE',
+    settingsVideoDelay: 'TV_SETTINGS_VIDEO_DELAY',
     settingsCheerGame: 'TV_SETTINGS_CHEER_GAME',
     settingsLocale: 'TV_SETTINGS_LOCALE',
     settingsLeave: 'TV_SETTINGS_LEAVE',
@@ -109,7 +110,14 @@ export const TV_MEDIA_ACTION_KEYS = new Set([
     'MediaFastForward',
 ]);
 
-const TV_NAVIGATION_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' ']);
+const TV_NAVIGATION_KEYS = new Set([
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    'Enter',
+    ' ',
+]);
 
 type TvKeyEventLike = Pick<KeyboardEvent, 'key'> & {
     keyCode?: number;

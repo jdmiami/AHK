@@ -8,7 +8,7 @@ import { TvPlaybackUnlock } from '@/components/player/tv-playback-unlock';
 import { useApplySongTempo } from '@/hooks/use-apply-song-tempo';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 
-import { Settings } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { LayoutGroup } from 'framer-motion';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -139,8 +139,7 @@ function PlayerColumnInner({
     const isTvPlayerIdle = Boolean(isTvViewport && showsPlayer && !playingNow);
     const isTvIdle = Boolean(isTvPlayerIdle && roomId);
     const isBothIdleLayout = effectiveLayoutMode === 'both' && isTvIdle;
-    const showPlayerSettingsButton =
-        effectiveLayoutMode === 'player' && !isTvPlayerIdle && (hasFinePointer || isTvViewport);
+    const showPlayerSettingsButton = effectiveLayoutMode === 'player' && !isTvPlayerIdle;
 
     const viewportWidth = useViewportWidth();
     const isNarrowViewport = viewportWidth > 0 && viewportWidth < TV_MIN_WIDTH_PX;
@@ -539,7 +538,7 @@ function PlayerColumnInner({
                                 onClick={onOpenSettingsAction}
                                 className="rounded-full"
                             >
-                                <Settings className="h-5 w-5" />
+                                <Menu className="h-5 w-5" />
                             </Button>
                         )}
                     </div>
@@ -605,7 +604,7 @@ function PlayerColumnInner({
                             onFocus={onSettingsPrefetch}
                             aria-label={t('settings')}
                         >
-                            <Settings className="h-5 w-5" />
+                            <Menu className="h-5 w-5" />
                         </Button>
                     </div>
                 )}

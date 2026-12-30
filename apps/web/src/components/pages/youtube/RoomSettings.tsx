@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 
+import { VideoDelay } from '@/components/settings/video-delay';
 import { CreatorCredit } from '@/components/creator-credit';
 import { DeviceSettingsSection } from '@/components/settings/device-settings-section';
 import { RoomSettingsSection } from '@/components/settings/room-settings-section';
@@ -32,6 +33,7 @@ export function RoomSettings() {
                         <p className="mt-1 text-sm text-muted-foreground">{t('pageDescription')}</p>
                     </header>
 
+                    {!isRemoteLayout && <VideoDelay />}
                     <RoomSettingsSection isRemoteLayout={isRemoteLayout} />
                     <DeviceSettingsSection />
                     <CreatorCredit />
