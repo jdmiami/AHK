@@ -56,3 +56,37 @@ describe('local host', () => {
         });
     });
 });
+
+describe('OVH startup PIN', () => {
+    it('exposes only the enrollment state and never echoes credentials', async () => {
+        const send = vi
+            .fn()
+            .mockResolvedValue(
+                Response.json({
+                    state: 'off',
+                    startupPin: 'setup',
+                    operatorCode: 'private',
+                    pin: '047120',
+                }),
+            );
+        vi.stubGlobal('fetch', send);
+        const result = await localHostStatus({ ...config, hasPin: false });
+        expect(result).toMatchObject({ state: 'off', startupPin: 'setup', readOnly: false });
+        expect(result).not.toHaveProperty('operatorCode');
+        expect(result).not.toHaveProperty('pin');
+    });
+    it.each([400, 401, 409, 429])(
+        'preserves status %s without retrying an unguarded start',
+        async (status) => {
+            const send = vi.fn().mockResolvedValue(new Response(null, { status }));
+            vi.stubGlobal('fetch', send);
+            await expect(
+                localHostStatus(config, { action: 'startWithPin', pin: '012345' }),
+            ).rejects.toMatchObject({ status });
+            expect(send).toHaveBeenCalledTimes(1);
+            expect(send.mock.calls[0][1].body).toEqual(
+                JSON.stringify({ action: 'startWithPin', pin: '012345' }),
+            );
+        },
+    );
+});

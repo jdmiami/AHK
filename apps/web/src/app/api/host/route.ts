@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { localHostStatus } from '@/lib/local-host';
+import { localHostStatus, StartupError } from '@/lib/local-host';
 import { env } from '@/env';
 import {
     BALANCE_QUERY,
@@ -207,17 +207,64 @@ export async function GET() {
 export async function POST(request: Request) {
     const config = runpodConfig();
     const local = localConfig();
-    if ((!config && !local) || !env.AHK_HOST_PIN) {
+    if (!config && !local) {
         return NextResponse.json({ error: 'unconfigured' }, { status: 503 });
     }
 
-    let body: { action?: unknown; pin?: unknown } = {};
+    if (
+        !request.headers.get('content-type')?.toLowerCase().startsWith('application/json') ||
+        Number(request.headers.get('content-length')) > 1024
+    ) {
+        return NextResponse.json({ error: 'invalidBody' }, { status: 400 });
+    }
+    let body: { action?: unknown; pin?: unknown; operatorCode?: unknown } = {};
     try {
         body = (await request.json()) as typeof body;
     } catch {
         return NextResponse.json({ error: 'invalidBody' }, { status: 400 });
     }
 
+    // Use distinct verbs so an older controller can never accept an unchecked PIN.
+    if (local && (body?.action === 'setup' || body?.action === 'startWithPin')) {
+        const { action, pin, operatorCode } = body;
+        if (
+            typeof pin !== 'string' ||
+            !/^\d{6}$/.test(pin) ||
+            (action === 'setup' &&
+                (typeof operatorCode !== 'string' || !/^[a-zA-Z0-9 -]{1,80}$/.test(operatorCode)))
+        ) {
+            return NextResponse.json({ error: 'invalidBody' }, { status: 400 });
+        }
+        try {
+            const status = await localHostStatus(
+                local,
+                action === 'setup' && typeof operatorCode === 'string'
+                    ? { action: 'setup', pin, operatorCode }
+                    : { action: 'startWithPin', pin },
+            );
+            if (status.state === 'missing')
+                return NextResponse.json({ error: 'offline' }, { status: 503 });
+            return NextResponse.json(status, { headers: { 'Cache-Control': 'no-store' } });
+        } catch (error) {
+            const status = error instanceof StartupError ? error.status : 503;
+            if (status === 401)
+                await new Promise((resolve) => setTimeout(resolve, WRONG_PIN_DELAY_MS));
+            return NextResponse.json(
+                {
+                    error:
+                        status === 429
+                            ? 'wait'
+                            : status === 409
+                              ? 'changed'
+                              : status === 401
+                                ? 'wrongPin'
+                                : 'failed',
+                },
+                { status },
+            );
+        }
+    }
+    if (!env.AHK_HOST_PIN) return NextResponse.json({ error: 'unconfigured' }, { status: 503 });
     if (!isHostAction(body?.action)) {
         return NextResponse.json({ error: 'invalidAction' }, { status: 400 });
     }

@@ -2,7 +2,9 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { resolve } from 'node:path';
 
-const { AHK_LOCAL_HOST_KEY: key, ...childEnv } = process.env;
+import { startupPin } from './startup-pin.mjs';
+
+const { AHK_LOCAL_HOST_KEY: key, AHK_POWER_DIR: powerDir, ...childEnv } = process.env;
 if (!key || !/^[a-f0-9]{64}$/.test(key)) throw new Error('Missing or invalid AHK_LOCAL_HOST_KEY');
 if (!childEnv.CORS_ORIGINS) throw new Error('Set CORS_ORIGINS to the karaoke site');
 const expected = Buffer.from('Bearer ' + key);
@@ -14,6 +16,7 @@ const maxHours = Number(childEnv.AHK_MAX_SESSION_HOURS || 6);
 if (![idleMinutes, maxHours].every((n) => Number.isFinite(n) && n > 0))
     throw new Error('Invalid timers');
 
+const power = powerDir ? startupPin(powerDir) : null;
 let session;
 let lastState = 'off';
 
@@ -138,13 +141,19 @@ const server = Bun.serve({
         if (auth.length !== expected.length || !timingSafeEqual(auth, expected))
             return new Response(null, { status: 401 });
         if (request.method === 'POST') {
-            const action = (await request.json().catch(() => null))?.action;
-            if (action === 'start') start();
+            const body = await request.json().catch(() => null);
+            const action = body?.action;
+            if (power && (action === 'startWithPin' || action === 'setup')) {
+                if (session?.stopping) return new Response(null, { status: 409 });
+                const result = await power.authorize(body);
+                if (result !== 200) return new Response(null, { status: result });
+                start();
+            } else if (action === 'start' && !power) start();
             else if (action === 'stop') void stop(session);
             else return new Response(null, { status: 400 });
         } else if (request.method !== 'GET') return new Response(null, { status: 405 });
         return Response.json(
-            { ...(await status()), idleMinutes, maxHours },
+            { ...(await status()), startupPin: power?.state(), idleMinutes, maxHours },
             {
                 headers: { 'Cache-Control': 'private, no-store' },
             },

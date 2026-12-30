@@ -35,6 +35,7 @@ export type AutoOffPolicy = {
 
 export type HostStatusResponse = {
     local?: boolean;
+    startupPin?: 'setup' | 'ready' | 'unavailable';
     state: HostState;
     podStatus: PodStatus | null;
     apiReachable: boolean;

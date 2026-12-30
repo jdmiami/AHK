@@ -1,5 +1,6 @@
 'use client';
 
+import { HostPowerPanel } from '@/components/host/host-power-panel';
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -45,6 +46,7 @@ function getFinePointerSnapshot() {
 }
 
 export default function YoutubePlayerPage() {
+    const disconnected = useWebSocketStore((s) => s.connectionStatus !== 'OPEN');
     const playingNow = useYouTubeStore((s) => s.room?.playingNow);
     const setCurrentTab = useYouTubeStore((s) => s.setCurrentTab);
 
@@ -156,6 +158,9 @@ export default function YoutubePlayerPage() {
     return (
         <div className={cn('flex h-dvh-screen w-full flex-col overflow-hidden', 'bg-background')}>
             <ConnectionStatusToast />
+            {disconnected && !playingNow && effectiveLayoutMode === 'player' && (
+                <HostPowerPanel variant="player" />
+            )}
             <main className="flex min-h-0 flex-1 flex-col overflow-hidden md:h-full md:flex-row">
                 {showsPlayer && (
                     <div

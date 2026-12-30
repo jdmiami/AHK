@@ -1,5 +1,6 @@
 'use client';
 
+import { HostPowerPanel } from '@/components/host/host-power-panel';
 import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -41,16 +42,12 @@ const TvSettingsPanel = dynamic(
 
 export default function TvPage() {
     useTvRouteBootstrap();
+    const disconnected = useWebSocketStore((s) => s.connectionStatus !== 'OPEN');
     useStripRoomQueryFromUrl();
     usePlaybackPositionSync();
 
     const tToast = useScopedI18n('toast');
-    const {
-        roomId,
-        playingNow,
-        videoQueueLength,
-        tvSuppressAutoCreate,
-    } = useYouTubeStore(
+    const { roomId, playingNow, videoQueueLength, tvSuppressAutoCreate } = useYouTubeStore(
         useShallow((s) => ({
             roomId: s.room?.id,
             playingNow: s.room?.playingNow,
@@ -145,6 +142,7 @@ export default function TvPage() {
         <TvSpatialRoot>
             <div className="relative h-dvh-screen w-full overflow-hidden bg-zinc-950 text-zinc-100">
                 <ConnectionStatusToast />
+                {disconnected && !playingNow && <HostPowerPanel variant="player" />}
                 <main className="relative h-full w-full overflow-hidden">
                     {showLobby ? (
                         <TvLobby />

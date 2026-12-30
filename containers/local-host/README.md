@@ -1,6 +1,8 @@
 # Artist House Karaoke on OVH
 
-The Vercel lobby checks the house PIN in /api/host. It passes only a start or stop command to the controller with a separate server credential. A disconnected computer shows as unavailable. The site never starts a RunPod server in local mode.
+On OVH, open /server and use the private operator code once to save a six-digit startup PIN and turn karaoke on. Later starts require only that PIN. The separate house PIN still protects shutdown in /api/host. Vercel forwards enrollment and startup requests to the controller with its own server credential. A disconnected computer shows as unavailable. The site never starts a RunPod server in local mode.
+
+Set AHK_POWER_DIR on the controller to a private persistent directory with operator.sha256. Enrollment writes startup.argon2 there once, with permissions 0600. Keep both files outside the checkout. If you need to reset the PIN, move startup.argon2 to a private backup and enroll again with the operator code. Without AHK_POWER_DIR, installations retain the original house PIN switch.
 
 ## Networking
 

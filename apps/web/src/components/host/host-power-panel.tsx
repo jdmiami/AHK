@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExternalLink, Loader2, Power, PowerOff, Timer, Users, Wallet } from 'lucide-react';
 
+import { StartupPanel } from './startup-panel';
+import { useWebSocketStore } from '@/store/websocketStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { env } from '@/env';
@@ -49,7 +51,13 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
  * Status is public; turning it on or off needs the house PIN (checked server-side).
  * The local controller and the RunPod watchdog both support automatic shutoff.
  */
-export function HostPowerPanel({ className }: { className?: string }) {
+export function HostPowerPanel({
+    className,
+    variant = 'inline',
+}: {
+    className?: string;
+    variant?: 'inline' | 'page' | 'player';
+}) {
     const t = useScopedI18n('hostSwitch');
     const [status, setStatus] = useState<HostStatusResponse | null>(null);
     const [pin, setPin] = useState('');
@@ -58,24 +66,38 @@ export function HostPowerPanel({ className }: { className?: string }) {
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const stateRef = useRef<HostStatusResponse['state'] | null>(null);
 
+    const sequence = useRef(0);
+    const [unreachable, setUnreachable] = useState(false);
+    const accept = useCallback((next: HostStatusResponse) => {
+        sequence.current++;
+        stateRef.current = next.state;
+        setStatus(next);
+        setUnreachable(false);
+    }, []);
     const refresh = useCallback(async () => {
+        const check = ++sequence.current;
         try {
             const res = await fetch('/api/host', { cache: 'no-store' });
-            if (!res.ok) return;
+            if (!res.ok) throw new Error('status');
             const next = (await res.json()) as HostStatusResponse;
-            stateRef.current = next.state;
-            setStatus(next);
+            if (check === sequence.current) accept(next);
         } catch {
-            /* keep last known status */
+            if (check === sequence.current) setUnreachable(true);
         }
-    }, []);
+    }, [accept]);
 
     useEffect(() => {
+        if (!isHostSwitchEnabled()) return;
         let cancelled = false;
         const loop = async () => {
             await refresh();
             if (cancelled) return;
-            const delay = stateRef.current === 'on' ? POLL_ON_MS : POLL_ACTIVE_MS;
+            const delay =
+                stateRef.current === 'starting'
+                    ? 1500
+                    : stateRef.current === 'on'
+                      ? POLL_ON_MS
+                      : POLL_ACTIVE_MS;
             timer.current = setTimeout(loop, delay);
         };
         void loop();
@@ -83,7 +105,12 @@ export function HostPowerPanel({ className }: { className?: string }) {
             cancelled = true;
             if (timer.current) clearTimeout(timer.current);
         };
-    }, [refresh]);
+    }, [refresh, status?.state]);
+    useEffect(() => {
+        if (status?.state !== 'on' || variant === 'page') return;
+        const socket = useWebSocketStore.getState();
+        if (socket.connectionStatus === 'CLOSED') socket.forceReconnect();
+    }, [status?.state, variant]);
 
     const act = useCallback(
         async (action: HostAction) => {
@@ -108,8 +135,7 @@ export function HostPowerPanel({ className }: { className?: string }) {
                     return;
                 }
                 const next = (await res.json()) as HostStatusResponse;
-                stateRef.current = next.state;
-                setStatus(next);
+                accept(next);
                 setPin('');
             } catch {
                 setError('failed');
@@ -117,11 +143,42 @@ export function HostPowerPanel({ className }: { className?: string }) {
                 setBusy(null);
             }
         },
-        [pin],
+        [pin, accept],
     );
 
-    if (!isHostSwitchEnabled()) return null;
-    if (!status || status.state === 'unconfigured') return null;
+    if (!isHostSwitchEnabled() || status?.state === 'unconfigured')
+        return variant === 'page' ? <p>{t('unavailable')}</p> : null;
+    if (unreachable)
+        return (
+            <Button type="button" variant="outline" block onClick={() => void refresh()}>
+                {t('retry')}
+            </Button>
+        );
+    if (!status) return variant === 'page' ? <p role="status">{t('checking')}</p> : null;
+    if (variant === 'player' && status.state === 'on') return null;
+    if (
+        status.local &&
+        (status.startupPin || status.state === 'missing') &&
+        (variant === 'page' || status.state !== 'on')
+    ) {
+        const panel = (
+            <StartupPanel
+                status={status}
+                page={variant === 'page'}
+                className={className}
+                refresh={refresh}
+                onChange={accept}
+            />
+        );
+        return variant === 'player' ? (
+            <div className="absolute inset-0 z-[90] flex items-center justify-center overflow-auto bg-background p-5">
+                <div className="my-auto w-full max-w-md">{panel}</div>
+            </div>
+        ) : (
+            panel
+        );
+    }
+    if (variant === 'player') return null;
 
     const { state, usage, autoOff, readOnly } = status;
     const actions = allowedActions(state, readOnly);
@@ -244,6 +301,9 @@ export function HostPowerPanel({ className }: { className?: string }) {
             {state !== 'missing' && (
                 <p className="mt-3 text-xs text-muted-foreground">
                     {t('autoOff', { minutes: autoOff.idleMinutes, hours: autoOff.maxHours })}
+                    {status.startupPin && isOn && (
+                        <span className="mt-1 block">{t('stopHint')}</span>
+                    )}
                 </p>
             )}
 

@@ -89,6 +89,7 @@ export function RemoteJoinLobby({ allowCreateRoom = false }: RemoteJoinLobbyProp
                     <LanguageSwitcher />
                 </div>
 
+                <HostPowerPanel className="mb-4" />
                 <div className="ahk-enter rounded-2xl border border-border/70 bg-card shadow-sm">
                     <div className="space-y-6 p-5 sm:p-6">
                         <header className="space-y-1.5 text-center">
@@ -213,8 +214,6 @@ export function RemoteJoinLobby({ allowCreateRoom = false }: RemoteJoinLobbyProp
                         ) : null}
                     </div>
                 </div>
-
-                <HostPowerPanel className="mt-4" />
 
                 <div className="mt-5 flex justify-center pb-1 sm:mt-6">
                     <LayoutModeSwitch tone="inline" choices={RECOVERY_MODE_CHOICES} />
