@@ -30,8 +30,6 @@ type TvPlayerQrZoneProps = {
     isIdle: boolean;
     /** Side-by-side “this device” layout: smaller QR, no phone-only steps. */
     compact?: boolean;
-    /** Room for sticky mode switch on narrow viewports. */
-    reserveFooterSpace?: boolean;
     /** TV / reduced-motion path: static layout without framer layout morph. */
     disableLayoutMorph?: boolean;
     /** Dedicated `/tv` route: always show corner QR (not only lg+). */
@@ -62,7 +60,6 @@ export function TvPlayerQrZone({
     showQR,
     isIdle,
     compact = false,
-    reserveFooterSpace = false,
     disableLayoutMorph = false,
     forceCornerVisible = false,
     spatialFocusKey,
@@ -263,7 +260,6 @@ export function TvPlayerQrZone({
                     compact
                         ? 'items-start justify-center lg:items-center lg:px-10 lg:py-10'
                         : 'items-start justify-center pt-4 sm:items-center sm:justify-center sm:py-8',
-                    reserveFooterSpace && 'pb-28',
                 )}
             >
                 {/* CSS-only backdrop: off for reduced motion and on old TV engines (globals.css). */}
@@ -271,7 +267,7 @@ export function TvPlayerQrZone({
 
                 <div
                     ref={fit.contentRef}
-                    className="relative z-[1] flex w-full justify-center"
+                    className="relative z-[1] flex w-full shrink-0 justify-center"
                     style={
                         fitted
                             ? {
@@ -292,7 +288,7 @@ export function TvPlayerQrZone({
                         className={cn(
                             'relative z-[1] flex w-full flex-col items-center text-center',
                             twoColEnabled &&
-                                'tv-wide-short:flex-row tv-wide-short:items-center tv-wide-short:justify-center tv-wide-short:text-left',
+                                'tv-wide-short:flex-row tv-wide-short:gap-6 tv-wide-short:items-center tv-wide-short:justify-center tv-wide-short:text-left',
                             compact
                                 ? 'max-w-sm py-2 sm:max-w-none lg:py-0'
                                 : 'max-w-xl py-2 sm:max-w-4xl sm:py-0',
@@ -342,7 +338,7 @@ export function TvPlayerQrZone({
 
                         {/* ── Right column (2-col only): title + instructions stacked ── */}
                         {twoColEnabled ? (
-                            <div className="hidden flex-col items-start justify-center border-l-2 border-dashed border-foreground/25 pl-10 tv-wide-short:flex">
+                            <div className="hidden min-w-0 flex-col items-start justify-center border-l-2 border-dashed border-foreground/25 pl-10 tv-wide-short:flex">
                                 <div className="mb-4 flex w-full max-w-md items-center justify-between">
                                     <BrandLockup
                                         className="justify-start"

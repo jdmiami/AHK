@@ -125,7 +125,7 @@ export default {
     'youtubePage.watching': 'watching',
     'youtubePage.tvEmptyTitle': 'Connect your phone to pick songs',
     'youtubePage.tvEmptySubtitle':
-        'Scan the code below, search on your phone, and the video starts here on TV.',
+        'Scan the QR code, search on your phone, and the video starts here on TV.',
     'youtubePage.tvEmptyStep1': 'Open your phone camera and scan the QR code',
     'youtubePage.tvEmptyStep2': 'Search for a song and add it to the queue',
     'youtubePage.tvEmptyStep3': 'Tap play and it starts on this screen',

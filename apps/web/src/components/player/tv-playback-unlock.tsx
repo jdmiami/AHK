@@ -22,7 +22,7 @@ const YT_PLAYING = 1;
  *   on a TV remote) unmutes and plays it. After that the browser allows autoplay for the rest
  *   of the night on this page.
  */
-export function TvPlaybackUnlock() {
+export function TvPlaybackUnlock({ inlineHint = false }: { inlineHint?: boolean }) {
     const t = useScopedI18n('tvUnlock');
     const player = useYouTubeStore((s) => s.player);
     const roomId = useYouTubeStore((s) => s.room?.id ?? null);
@@ -161,7 +161,13 @@ export function TvPlaybackUnlock() {
 
     if (!activated && roomId && !videoId) {
         return (
-            <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[40] flex justify-center px-4 [@media(max-height:500px)_and_(orientation:landscape)]:bottom-1.5">
+            <div
+                className={
+                    inlineHint
+                        ? 'pointer-events-none flex shrink-0 justify-center bg-background px-4 py-1'
+                        : 'pointer-events-none fixed inset-x-0 bottom-6 z-[40] flex justify-center px-4 [@media(max-height:500px)_and_(orientation:landscape)]:bottom-1.5'
+                }
+            >
                 <p className="ahk-enter flex items-center gap-2 rounded-full border border-neon-cyan/40 bg-black/80 px-4 py-2 text-sm text-zinc-200 shadow-[var(--ahk-glow-secondary)]">
                     <MousePointerClick className="h-4 w-4 text-neon-cyan" aria-hidden />
                     {t('idleHint')}

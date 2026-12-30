@@ -126,7 +126,7 @@ export default {
     'youtubePage.watching': 'viendo',
     'youtubePage.tvEmptyTitle': 'Conecta tu teléfono para elegir canciones',
     'youtubePage.tvEmptySubtitle':
-        'Escanea el código de abajo, busca en tu teléfono y el video empieza aquí en la TV.',
+        'Escanea el código QR, busca en tu teléfono y el video empieza aquí en la TV.',
     'youtubePage.tvEmptyStep1': 'Abre la cámara de tu teléfono y escanea el código QR',
     'youtubePage.tvEmptyStep2': 'Busca una canción y agrégala a la cola',
     'youtubePage.tvEmptyStep3': 'Toca reproducir y empieza en esta pantalla',

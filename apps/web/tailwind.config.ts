@@ -97,7 +97,7 @@ export default {
                 Density uses root rem + tv-tokens height budget / dual-gate crush. */
             addVariant(
                 'tv-wide-short',
-                '@media (min-width: 960px) and (max-height: 720px), (min-width: 560px) and (max-height: 500px) and (orientation: landscape)',
+                '@media (min-width: 960px) and (orientation: landscape), (min-width: 560px) and (max-height: 500px) and (orientation: landscape)',
             );
         },
     ],

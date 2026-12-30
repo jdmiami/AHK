@@ -436,120 +436,186 @@ function PlayerColumnInner({
     const showDock = Boolean(playingNow && roomId && isTvViewport && showQRInPlayer);
     const expanded = Boolean(showDock && expandedRoom === roomId);
     const playerSurface = (
-        <div className="relative h-full w-full">
-            <div className="absolute inset-0 flex overflow-hidden bg-black">
-                <div className="ahk-playback-video relative min-w-0 flex-1">
-                    {playingNow ? (
-                        <PlayerEmbedSurfaceMemo
-                            playingNowId={playingNow.id}
-                            isPhotoPost={isTikTokPhotoPost({ video: playingNow })}
-                            isLive={isVideoLive({ video: playingNow })}
-                            effectiveLayoutMode={effectiveLayoutMode}
-                            roomId={roomId}
-                            roomIsPlaying={roomIsPlaying}
-                            currentTime={isTikTokNow ? currentTime : 0}
-                            volume={volume}
-                            captionsEnabled={captionsEnabled}
-                            youtubeEmbedMounted={youtubeEmbedMounted}
-                            embedSeedVideoId={embedSeedVideoIdRef.current}
-                            isTikTokNow={isTikTokNow}
-                            onYoutubeReadyAction={onPlayerReady}
-                            onYoutubeStateChangeAction={onPlayerStateChange}
-                            onYoutubeErrorAction={onPlayerError}
-                            onEndedAction={handleEmbedEnded}
-                            onSkipUnplayableAction={handleSkipUnplayable}
-                            setIsPlaying={setIsPlaying}
-                            ensureConnectedAndSend={ensureConnectedAndSend}
-                            embedVariant={
-                                effectiveLayoutMode === 'both' ||
-                                (effectiveLayoutMode === 'player' && hasFinePointer)
-                                    ? 'laptop'
-                                    : undefined
-                            }
-                        />
-                    ) : (
-                        <div className="absolute inset-0 bg-background" aria-hidden />
+        <div className="flex h-full w-full flex-col">
+            <div className="relative min-h-0 flex-1 overflow-hidden">
+                <div className="absolute inset-0 flex overflow-hidden bg-black">
+                    <div className="ahk-playback-video relative min-w-0 flex-1">
+                        {playingNow ? (
+                            <PlayerEmbedSurfaceMemo
+                                playingNowId={playingNow.id}
+                                isPhotoPost={isTikTokPhotoPost({ video: playingNow })}
+                                isLive={isVideoLive({ video: playingNow })}
+                                effectiveLayoutMode={effectiveLayoutMode}
+                                roomId={roomId}
+                                roomIsPlaying={roomIsPlaying}
+                                currentTime={isTikTokNow ? currentTime : 0}
+                                volume={volume}
+                                captionsEnabled={captionsEnabled}
+                                youtubeEmbedMounted={youtubeEmbedMounted}
+                                embedSeedVideoId={embedSeedVideoIdRef.current}
+                                isTikTokNow={isTikTokNow}
+                                onYoutubeReadyAction={onPlayerReady}
+                                onYoutubeStateChangeAction={onPlayerStateChange}
+                                onYoutubeErrorAction={onPlayerError}
+                                onEndedAction={handleEmbedEnded}
+                                onSkipUnplayableAction={handleSkipUnplayable}
+                                setIsPlaying={setIsPlaying}
+                                ensureConnectedAndSend={ensureConnectedAndSend}
+                                embedVariant={
+                                    effectiveLayoutMode === 'both' ||
+                                    (effectiveLayoutMode === 'player' && hasFinePointer)
+                                        ? 'laptop'
+                                        : undefined
+                                }
+                            />
+                        ) : (
+                            <div className="absolute inset-0 bg-background" aria-hidden />
+                        )}
+                    </div>
+                    {showDock && roomId && (
+                        <aside
+                            className="ahk-playback-dock relative flex h-full shrink-0 flex-col items-center overflow-hidden bg-card bg-[image:var(--paper-fibre)] text-foreground"
+                            data-expanded={expanded}
+                        >
+                            <PlaybackQr
+                                roomId={roomId}
+                                password={roomPassword}
+                                expanded={expanded}
+                                onToggle={() => setExpandedRoom(expanded ? null : roomId)}
+                            />
+                            <TvSingerBadge docked />
+                        </aside>
                     )}
                 </div>
-                {showDock && roomId && (
-                    <aside
-                        className="ahk-playback-dock relative flex h-full shrink-0 flex-col items-center overflow-hidden bg-card bg-[image:var(--paper-fibre)] text-foreground"
-                        data-expanded={expanded}
-                    >
-                        <PlaybackQr
-                            roomId={roomId}
-                            password={roomPassword}
-                            expanded={expanded}
-                            onToggle={() => setExpandedRoom(expanded ? null : roomId)}
-                        />
-                        <TvSingerBadge docked />
-                    </aside>
-                )}
-            </div>
 
-            {isTvPlayerIdle && !roomId && tvSuppressAutoCreate && (
-                <div className="absolute inset-0 z-[5] flex items-center justify-center bg-background">
-                    {!isTvViewport ? (
-                        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgb(39_39_42_/_0.55),transparent_62%)]" />
-                    ) : null}
+                {isTvPlayerIdle && !roomId && tvSuppressAutoCreate && (
+                    <div className="absolute inset-0 z-[5] flex items-center justify-center bg-background">
+                        {!isTvViewport ? (
+                            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgb(39_39_42_/_0.55),transparent_62%)]" />
+                        ) : null}
+                        <div
+                            className={cn(
+                                'pointer-events-auto relative z-[1] max-h-full overflow-y-auto py-safe-offset',
+                            )}
+                        >
+                            <TvRoomLobby
+                                compact={isBothIdleLayout}
+                                onOpenSettingsAction={onOpenSettingsAction}
+                            />
+                        </div>
+                    </div>
+                )}
+
+                <KeyEngineLauncher />
+
+                {!showDock && <TvSingerBadge />}
+                <TvPartyOverlay />
+
+                {isTvIdle && roomId && (
+                    <TvPlayerQrZone
+                        roomId={roomId}
+                        roomPassword={roomPassword}
+                        disableLayoutMorph={isTvViewport}
+                        locale={locale}
+                        showQR={showQRInPlayer}
+                        isIdle
+                        compact={isBothIdleLayout}
+                        onOpenSettingsAction={onOpenSettingsAction}
+                    />
+                )}
+
+                {isTvPlayerIdle && (
+                    <div className="pointer-events-auto absolute right-safe-offset top-safe-offset z-[6] flex items-center gap-3 sm:gap-4">
+                        {showCornerTvSwitch ? (
+                            <TvIdleLayoutSwitch effectiveLayoutMode={effectiveLayoutMode} />
+                        ) : null}
+                        <LanguageSwitcher variant="overlay" />
+                        {roomId && effectiveLayoutMode === 'player' && (
+                            <Button
+                                type="button"
+                                size="icon"
+                                variant="secondary"
+                                aria-label={t('settings')}
+                                onClick={onOpenSettingsAction}
+                                className="rounded-full"
+                            >
+                                <Settings className="h-5 w-5" />
+                            </Button>
+                        )}
+                    </div>
+                )}
+
+                {playingNow && shouldShowTimer && videoQueue.length > 0 && (
                     <div
                         className={cn(
-                            'pointer-events-auto relative z-[1] max-h-full overflow-y-auto py-safe-offset',
-                            showRecoveryModeBar && 'pb-28',
+                            'absolute inset-0 z-10 flex flex-col items-center justify-center p-4 text-center',
+                            isTvViewport ? 'bg-black' : 'bg-black/85',
                         )}
                     >
-                        <TvRoomLobby
-                            compact={isBothIdleLayout}
-                            onOpenSettingsAction={onOpenSettingsAction}
-                        />
+                        <h3 className="mb-4 font-display text-3xl leading-none">{t('nextUp')}</h3>
+                        <div className="flex w-full max-w-lg flex-col items-center gap-4 px-2">
+                            <ControlsStageThumbnail
+                                src={getVideoThumbnailUrl({ video: videoQueue[0], size: 'large' })}
+                                videoId={videoQueue[0].id}
+                                srcSet={getVideoThumbnailSrcSet({ video: videoQueue[0] })}
+                                title={videoQueue[0].title}
+                                flatOnTv={isTvViewport}
+                            />
+                            <div className="space-y-2">
+                                <p
+                                    className={cn(
+                                        'line-clamp-2 font-medium',
+                                        isTvViewport && 'text-base text-white',
+                                    )}
+                                >
+                                    {videoQueue[0].title}
+                                </p>
+                                <VideoChannels
+                                    video={videoQueue[0]}
+                                    tone="inverse"
+                                    align="center"
+                                />
+                                <p
+                                    className={cn(
+                                        'text-sm',
+                                        isTvViewport ? 'text-zinc-200' : 'text-muted-foreground',
+                                    )}
+                                >
+                                    {t('startingIn')}:{' '}
+                                    <CountdownTimer
+                                        classNames="text-sm font-medium text-white"
+                                        initialSeconds={NEXT_VIDEO_COUNTDOWN_SECONDS}
+                                        onCountdownComplete={handleVideoFinished}
+                                    />
+                                </p>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            )}
+                )}
 
-            <KeyEngineLauncher />
-            <TvPlaybackUnlock />
-            {!showDock && <TvSingerBadge />}
-            <TvPartyOverlay />
-
-            {isTvIdle && roomId && (
-                <TvPlayerQrZone
-                    roomId={roomId}
-                    roomPassword={roomPassword}
-                    disableLayoutMorph={isTvViewport}
-                    locale={locale}
-                    showQR={showQRInPlayer}
-                    isIdle
-                    compact={isBothIdleLayout}
-                    reserveFooterSpace={showRecoveryModeBar}
-                    onOpenSettingsAction={onOpenSettingsAction}
-                />
-            )}
-
-            {isTvPlayerIdle && (
-                <div className="pointer-events-auto absolute right-safe-offset top-safe-offset z-[6] flex items-center gap-3 sm:gap-4">
-                    {showCornerTvSwitch ? (
-                        <TvIdleLayoutSwitch effectiveLayoutMode={effectiveLayoutMode} />
-                    ) : null}
-                    <LanguageSwitcher variant="overlay" />
-                    {roomId && effectiveLayoutMode === 'player' && (
+                {showPlayerSettingsButton && (
+                    <div className="player-settings-button pointer-events-auto absolute right-[max(var(--safe-right),0.375rem)] top-safe-offset z-20">
                         <Button
                             type="button"
-                            size="icon"
                             variant="secondary"
-                            aria-label={t('settings')}
+                            size="icon"
+                            className="h-10 w-10 rounded-full border-0 bg-black/55 text-white shadow-md backdrop-blur-sm hover:bg-black/75"
                             onClick={onOpenSettingsAction}
-                            className="rounded-full"
+                            onMouseEnter={onSettingsPrefetch}
+                            onFocus={onSettingsPrefetch}
+                            aria-label={t('settings')}
                         >
                             <Settings className="h-5 w-5" />
                         </Button>
-                    )}
-                </div>
-            )}
-
+                    </div>
+                )}
+            </div>
+            <TvPlaybackUnlock inlineHint />
             {showRecoveryModeBar ? (
                 <div
+                    data-mode-bar
                     className={cn(
-                        'pointer-events-auto absolute inset-x-0 bottom-0 z-[6] border-t border-zinc-800/80 px-4 py-3 pb-safe-offset',
+                        'pointer-events-auto relative z-[6] shrink-0 border-t border-zinc-800/80 px-4 py-3 pb-safe-offset',
                         isTvViewport ? 'bg-zinc-950' : 'bg-zinc-950/95 backdrop-blur-sm',
                     )}
                 >
@@ -568,67 +634,6 @@ function PlayerColumnInner({
                     />
                 </div>
             ) : null}
-
-            {playingNow && shouldShowTimer && videoQueue.length > 0 && (
-                <div
-                    className={cn(
-                        'absolute inset-0 z-10 flex flex-col items-center justify-center p-4 text-center',
-                        isTvViewport ? 'bg-black' : 'bg-black/85',
-                    )}
-                >
-                    <h3 className="mb-4 font-display text-3xl leading-none">{t('nextUp')}</h3>
-                    <div className="flex w-full max-w-lg flex-col items-center gap-4 px-2">
-                        <ControlsStageThumbnail
-                            src={getVideoThumbnailUrl({ video: videoQueue[0], size: 'large' })}
-                            videoId={videoQueue[0].id}
-                            srcSet={getVideoThumbnailSrcSet({ video: videoQueue[0] })}
-                            title={videoQueue[0].title}
-                            flatOnTv={isTvViewport}
-                        />
-                        <div className="space-y-2">
-                            <p
-                                className={cn(
-                                    'line-clamp-2 font-medium',
-                                    isTvViewport && 'text-base text-white',
-                                )}
-                            >
-                                {videoQueue[0].title}
-                            </p>
-                            <VideoChannels video={videoQueue[0]} tone="inverse" align="center" />
-                            <p
-                                className={cn(
-                                    'text-sm',
-                                    isTvViewport ? 'text-zinc-200' : 'text-muted-foreground',
-                                )}
-                            >
-                                {t('startingIn')}:{' '}
-                                <CountdownTimer
-                                    classNames="text-sm font-medium text-white"
-                                    initialSeconds={NEXT_VIDEO_COUNTDOWN_SECONDS}
-                                    onCountdownComplete={handleVideoFinished}
-                                />
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {showPlayerSettingsButton && (
-                <div className="player-settings-button pointer-events-auto absolute right-[max(var(--safe-right),0.375rem)] top-safe-offset z-20">
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        size="icon"
-                        className="h-10 w-10 rounded-full border-0 bg-black/55 text-white shadow-md backdrop-blur-sm hover:bg-black/75"
-                        onClick={onOpenSettingsAction}
-                        onMouseEnter={onSettingsPrefetch}
-                        onFocus={onSettingsPrefetch}
-                        aria-label={t('settings')}
-                    >
-                        <Settings className="h-5 w-5" />
-                    </Button>
-                </div>
-            )}
         </div>
     );
 
